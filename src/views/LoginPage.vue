@@ -10,12 +10,12 @@
           <div class="logo-container">
             <span class="logo-text">Journal</span><span class="logo-accent">-Eo</span>
           </div>
-          <!-- Sous-titre avec la couleur du bouton -->
-          <p class="subtitle"> <span class="highlight">Connectez-vous</span> ou créez votre compte </p>
         </div>
 
         <!-- Formulaire -->
         <div class="form-container">
+          <!-- Sous-titre avec la couleur du bouton -->
+          <p class="subtitle"> <span class="highlight">Connectez-vous</span> ou créez votre compte </p>
           <!-- Champ Email -->
           <div class="input-group" :class="{ 'has-error': emailError }">
             <ion-input
@@ -124,10 +124,11 @@ const handleGoogleLogin = () => {
 
 /* --- Sous-titre --- */
 .subtitle {
-  color: #a0a0a0; /* Gris neutre pour le reste de la phrase */
-  font-size: 1.1rem;
+  color: #a0a0a0;
+  font-size: 1rem;
   font-weight: 500;
-  margin-top: 5px;
+  margin-bottom: 15px; /* Ajoute un peu d'espace avant le champ email */
+  text-align: center;  /* Centre le texte */
 }
 
 .subtitle .highlight {
