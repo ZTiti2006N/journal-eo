@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Journal Trading</string>
+    <string name="title_activity_main">Journal Trading</string>
+    <string name="package_name">com.journaltrading.app</string>
+    <string name="custom_url_scheme">com.journaltrading.app</string>
+</resources>

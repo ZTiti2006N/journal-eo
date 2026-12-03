@@ -1,0 +1,11 @@
+import type { Timestamp } from 'firebase/firestore';
+
+export interface UserProfile {
+  uid: string;
+  displayName: string;
+  email: string;
+  capital: number;
+  currency: string;
+  createdAt: Timestamp;
+  updatedAt: Timestamp;
+}

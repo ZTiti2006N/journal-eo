@@ -1,0 +1,2317 @@
+﻿JOURNAL TRADING - FICHIERS CLES DU PROJET
+Structure mise a jour le 03/12/2026
+
+ORGANISATION
+- Toutes les pages Ionic Vue sont dans src/views/, classees par fonctionnalite.
+- Les composants sont dans src/components/, les services dans src/services/, les composables dans src/composables/ et les types dans src/types/.
+- Les integrations externes sont dans src/infrastructure/ et le routage dans src/router/.
+
+ENVIRONNEMENT
+- Le fichier local .env existe avec les variables VITE_* vides et est ignore par Git. Son contenu local nest pas copie dans ce bundle.
+- .env.example contient le modele sans secrets. Aucun compte Firebase ni Cloudinary nest configure dans les consoles.
+- Le projet Android Capacitor a ete genere dans android/. La configuration google-services.json reste a fournir pour FCM.
+
+VALIDATION
+- Aucun npm, test, build ou verification TypeScript na ete lance pour cette reorganisation, conformement a la demande.
+- package-lock.json est conserve dans le depot et correspond au package.json.
+
+FICHIERS DE REFERENCE
+
+==============================================================================
+FICHIER : package.json
+==============================================================================
+{
+  "name": "journal-trading",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc && vite build",
+    "preview": "vite preview",
+    "cap:sync": "cap sync",
+    "android:add": "cap add android",
+    "android:open": "cap open android",
+    "lint": "npm run eslint && npm run typecheck:e2e && npm run prettier -- --check",
+    "lint:fix": "npm run eslint -- --fix && npm run prettier -- --write",
+    "eslint": "eslint --max-warnings 0",
+    "prettier": "prettier \"**/*.{ts,vue}\"",
+    "typecheck:e2e": "tsc -p tsconfig.e2e.json",
+    "test": "npm run test:unit && npm run test:e2e",
+    "test:unit": "vitest run",
+    "test:unit:watch": "vitest",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/core": "^8.6.3",
+    "@capacitor/local-notifications": "^8.3.1",
+    "@capacitor/push-notifications": "^8.1.0",
+    "@ionic/vue": "^9.0.0",
+    "@ionic/vue-router": "^9.0.0",
+    "chart.js": "^4.6.2",
+    "firebase": "^13.4.0",
+    "ionicons": "^8.1.0",
+    "vue": "^3.5.0",
+    "vue-chartjs": "^5.3.7",
+    "vue-router": "^5.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.6.3",
+    "@eslint/js": "^10.0.1",
+    "@ionic/eslint-config": "^0.5.0",
+    "@ionic/prettier-config": "^4.0.0",
+    "@playwright/test": "^1.64.1",
+    "@types/node": "^24.0.0",
+    "@vitejs/plugin-legacy": "^8.0.0",
+    "@vitejs/plugin-vue": "^6.0.0",
+    "@vue/eslint-config-typescript": "^14.9.0",
+    "@vue/test-utils": "^2.3.0",
+    "eslint": "^10.13.0",
+    "eslint-plugin-vue": "^10.11.1",
+    "globals": "^17.13.0",
+    "jsdom": "^30.1.3",
+    "prettier": "^3.9.10",
+    "terser": "^5.16.0",
+    "typescript": "~5.9.0",
+    "vite": "^8.0.0",
+    "vitest": "^5.1.0",
+    "vue-tsc": "^3.3.5"
+  },
+  "prettier": "@ionic/prettier-config",
+  "description": "Application mobile de journal de trading"
+}
+
+
+==============================================================================
+FICHIER : .gitignore
+==============================================================================
+# Specifies intentionally untracked files to ignore when using Git
+# http://git-scm.com/docs/gitignore
+
+*~
+*.sw[mnpcod]
+.tmp
+*.tmp
+*.tmp.*
+*.sublime-project
+*.sublime-workspace
+.DS_Store
+Thumbs.db
+UserInterfaceState.xcuserstate
+$RECYCLE.BIN/
+
+*.log
+log.txt
+npm-debug.log*
+
+/.idea
+/.ionic
+/.sass-cache
+/.sourcemaps
+/.versions
+/.vscode/*
+!/.vscode/extensions.json
+/coverage
+/dist
+/node_modules
+/platforms
+/plugins
+/www
+/android/.gradle
+/android/build
+/android/app/build
+
+# Local environment files
+.env
+.env.*
+!.env.example
+
+# Playwright
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+
+
+==============================================================================
+FICHIER : .env.example
+==============================================================================
+VITE_FIREBASE_API_KEY=
+VITE_FIREBASE_AUTH_DOMAIN=
+VITE_FIREBASE_PROJECT_ID=
+VITE_FIREBASE_STORAGE_BUCKET=
+VITE_FIREBASE_MESSAGING_SENDER_ID=
+VITE_FIREBASE_APP_ID=
+
+VITE_CLOUDINARY_CLOUD_NAME=
+VITE_CLOUDINARY_UPLOAD_PRESET=
+
+
+==============================================================================
+FICHIER : index.html
+==============================================================================
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>Journal Trading</title>
+
+    <base href="/" />
+
+    <meta name="description" content="Votre journal personnel de trading." />
+    <meta name="theme-color" content="#0f172a" />
+    <meta name="color-scheme" content="dark light" />
+    <meta
+      name="viewport"
+      content="viewport-fit=cover, width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <meta name="format-detection" content="telephone=no" />
+    <meta name="msapplication-tap-highlight" content="no" />
+
+    <link rel="shortcut icon" type="image/png" href="/favicon.png" />
+
+    <!-- add to homescreen for ios -->
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Journal Trading" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  </head>
+
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+
+</html>
+
+
+
+==============================================================================
+FICHIER : vite.config.ts
+==============================================================================
+import legacy from '@vitejs/plugin-legacy';
+import vue from '@vitejs/plugin-vue';
+import { fileURLToPath, URL } from 'node:url';
+import { defineConfig } from 'vitest/config';
+
+// https://vitejs.dev/config/
+export default defineConfig({
+  plugins: [vue(), legacy()],
+  resolve: {
+    alias: {
+      '@': fileURLToPath(new URL('./src', import.meta.url)),
+    },
+  },
+  test: {
+    globals: true,
+    environment: 'jsdom',
+    // Playwright e2e specs live in tests/e2e.
+    include: ['tests/unit/**/*.spec.{js,ts}'],
+  },
+});
+
+
+==============================================================================
+FICHIER : capacitor.config.ts
+==============================================================================
+import type { CapacitorConfig } from '@capacitor/cli';
+
+const config: CapacitorConfig = {
+  appId: 'com.journaltrading.app',
+  appName: 'Journal Trading',
+  webDir: 'dist',
+};
+
+export default config;
+
+
+==============================================================================
+FICHIER : ionic.config.json
+==============================================================================
+{
+  "name": "journal-trading",
+  "integrations": {},
+  "type": "vue-vite"
+}
+
+
+==============================================================================
+FICHIER : tsconfig.json
+==============================================================================
+{
+  "compilerOptions": {
+    "target": "ESNext",
+    "useDefineForClassFields": true,
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "jsx": "preserve",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "esModuleInterop": true,
+    "lib": ["ESNext", "DOM"],
+    "skipLibCheck": true,
+    "noEmit": true,
+    "paths": {
+      "@/*": ["./src/*"]
+    }
+  },
+  "include": ["src/**/*.ts", "src/**/*.d.ts", "src/**/*.tsx", "src/**/*.vue"],
+  "references": [{ "path": "./tsconfig.node.json" }]
+}
+
+
+==============================================================================
+FICHIER : tsconfig.e2e.json
+==============================================================================
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "types": ["node"]
+  },
+  "include": ["tests/e2e/**/*.ts", "playwright.config.ts"]
+}
+
+
+==============================================================================
+FICHIER : src\main.ts
+==============================================================================
+import { IonicVue } from '@ionic/vue';
+import { createApp } from 'vue';
+
+import App from './App.vue';
+import router from './router';
+
+/* Core CSS required for Ionic components to work properly */
+import '@ionic/vue/css/core.css';
+
+/* Basic CSS for apps built with Ionic */
+import '@ionic/vue/css/normalize.css';
+import '@ionic/vue/css/structure.css';
+import '@ionic/vue/css/typography.css';
+
+/* Optional CSS utils that can be commented out */
+import '@ionic/vue/css/padding.css';
+import '@ionic/vue/css/float-elements.css';
+import '@ionic/vue/css/text-alignment.css';
+import '@ionic/vue/css/text-transformation.css';
+import '@ionic/vue/css/flex-utils.css';
+import '@ionic/vue/css/display.css';
+
+/**
+ * Ionic Dark Mode
+ * -----------------------------------------------------
+ * For more info, please see:
+ * https://ionicframework.com/docs/theming/dark-mode
+ */
+
+/* @import '@ionic/vue/css/palettes/dark.always.css'; */
+/* @import '@ionic/vue/css/palettes/dark.class.css'; */
+import '@ionic/vue/css/palettes/dark.system.css';
+
+/* Theme variables */
+import './theme/variables.css';
+import './theme/global.css';
+import './theme/components.css';
+
+const app = createApp(App).use(IonicVue).use(router);
+
+router.isReady().then(() => {
+  app.mount('#app');
+});
+
+
+==============================================================================
+FICHIER : src\App.vue
+==============================================================================
+<template>
+  <ion-app>
+    <ion-router-outlet />
+  </ion-app>
+</template>
+
+<script setup lang="ts">
+import { IonApp, IonRouterOutlet } from '@ionic/vue';
+</script>
+
+
+==============================================================================
+FICHIER : src\vite-env.d.ts
+==============================================================================
+/// <reference types="vite/client" />
+
+interface ImportMetaEnv {
+  readonly VITE_FIREBASE_API_KEY: string;
+  readonly VITE_FIREBASE_AUTH_DOMAIN: string;
+  readonly VITE_FIREBASE_PROJECT_ID: string;
+  readonly VITE_FIREBASE_STORAGE_BUCKET: string;
+  readonly VITE_FIREBASE_MESSAGING_SENDER_ID: string;
+  readonly VITE_FIREBASE_APP_ID: string;
+  readonly VITE_CLOUDINARY_CLOUD_NAME: string;
+  readonly VITE_CLOUDINARY_UPLOAD_PRESET: string;
+}
+
+interface ImportMeta {
+  readonly env: ImportMetaEnv;
+}
+
+
+==============================================================================
+FICHIER : src\router\index.ts
+==============================================================================
+import { createRouter, createWebHistory } from '@ionic/vue-router';
+
+import { authenticationGuard } from './guards';
+import { routes } from './routes';
+
+const router = createRouter({
+  history: createWebHistory(import.meta.env.BASE_URL),
+  routes,
+});
+
+router.beforeEach(authenticationGuard);
+
+export default router;
+
+
+==============================================================================
+FICHIER : src\router\routes.ts
+==============================================================================
+import type { RouteRecordRaw } from 'vue-router';
+
+import AddTradePage from '@/views/trades/AddTradePage.vue';
+import DashboardPage from '@/views/dashboard/DashboardPage.vue';
+import EditTradePage from '@/views/trades/EditTradePage.vue';
+import ForgotPasswordPage from '@/views/auth/ForgotPasswordPage.vue';
+import LoginPage from '@/views/auth/LoginPage.vue';
+import NotificationsPage from '@/views/notifications/NotificationsPage.vue';
+import ProfilePage from '@/views/profile/ProfilePage.vue';
+import RegisterPage from '@/views/auth/RegisterPage.vue';
+import StatisticsPage from '@/views/statistics/StatisticsPage.vue';
+import TradeDetailPage from '@/views/trades/TradeDetailPage.vue';
+import TradesPage from '@/views/trades/TradesPage.vue';
+import MainLayout from '@/components/shared/MainLayout.vue';
+
+export const routes: RouteRecordRaw[] = [
+  {
+    path: '/',
+    redirect: '/login',
+  },
+  {
+    path: '/login',
+    name: 'login',
+    component: LoginPage,
+    meta: { requiresGuest: true },
+  },
+  {
+    path: '/register',
+    name: 'register',
+    component: RegisterPage,
+    meta: { requiresGuest: true },
+  },
+  {
+    path: '/forgot-password',
+    name: 'forgot-password',
+    component: ForgotPasswordPage,
+    meta: { requiresGuest: true },
+  },
+  {
+    path: '/',
+    component: MainLayout,
+    meta: { requiresAuth: true },
+    children: [
+      {
+        path: 'dashboard',
+        name: 'dashboard',
+        component: DashboardPage,
+        meta: { title: 'Tableau de bord', requiresAuth: true },
+      },
+      {
+        path: 'trades',
+        name: 'trades',
+        component: TradesPage,
+        meta: { title: 'Mes transactions', requiresAuth: true },
+      },
+      {
+        path: 'trades/new',
+        name: 'trade-create',
+        component: AddTradePage,
+        meta: { title: 'Nouvelle transaction', requiresAuth: true },
+      },
+      {
+        path: 'trades/:id',
+        name: 'trade-detail',
+        component: TradeDetailPage,
+        meta: { title: 'Détail de la transaction', requiresAuth: true },
+      },
+      {
+        path: 'trades/:id/edit',
+        name: 'trade-edit',
+        component: EditTradePage,
+        meta: { title: 'Modifier la transaction', requiresAuth: true },
+      },
+      {
+        path: 'statistics',
+        name: 'statistics',
+        component: StatisticsPage,
+        meta: { title: 'Statistiques', requiresAuth: true },
+      },
+      {
+        path: 'notifications',
+        name: 'notifications',
+        component: NotificationsPage,
+        meta: { title: 'Notifications', requiresAuth: true },
+      },
+      {
+        path: 'profile',
+        name: 'profile',
+        component: ProfilePage,
+        meta: { title: 'Profil', requiresAuth: true },
+      },
+      {
+        path: '',
+        redirect: '/dashboard',
+      },
+    ],
+  },
+  {
+    path: '/:pathMatch(.*)*',
+    redirect: '/login',
+  },
+];
+
+
+==============================================================================
+FICHIER : src\router\guards.ts
+==============================================================================
+import type { NavigationGuard } from 'vue-router';
+
+import { useAuth } from '@/composables/useAuth';
+
+export const authenticationGuard: NavigationGuard = async (to) => {
+  const isPrivate = to.matched.some((record) => record.meta.requiresAuth);
+  const isGuestOnly = to.matched.some((record) => record.meta.requiresGuest);
+
+  if (!isPrivate && !isGuestOnly) {
+    return true;
+  }
+
+  const { waitUntilReady } = useAuth();
+  const user = await waitUntilReady();
+
+  if (isPrivate && !user) {
+    return { name: 'login', query: { redirect: to.fullPath } };
+  }
+
+  if (isGuestOnly && user) {
+    return { name: 'dashboard' };
+  }
+
+  return true;
+};
+
+
+==============================================================================
+FICHIER : src\router\route-meta.d.ts
+==============================================================================
+import 'vue-router';
+
+declare module 'vue-router' {
+  interface RouteMeta {
+    requiresAuth?: boolean;
+    requiresGuest?: boolean;
+    title?: string;
+  }
+}
+
+
+==============================================================================
+FICHIER : src\views\HomePage.vue
+==============================================================================
+<template>
+  <ion-page>
+    <ion-header :translucent="true">
+      <ion-toolbar>
+        <ion-title>Blank</ion-title>
+      </ion-toolbar>
+    </ion-header>
+
+    <ion-content :fullscreen="true">
+      <ion-header collapse="condense">
+        <ion-toolbar>
+          <ion-title size="large">Blank</ion-title>
+        </ion-toolbar>
+      </ion-header>
+
+      <div id="container">
+        <strong>Ready to create an app?</strong>
+        <p>
+          Start with Ionic
+          <a target="_blank" rel="noopener noreferrer" href="https://ionicframework.com/docs/components">
+            UI Components
+          </a>
+        </p>
+      </div>
+    </ion-content>
+  </ion-page>
+</template>
+
+<script setup lang="ts">
+import { IonContent, IonHeader, IonPage, IonTitle, IonToolbar } from '@ionic/vue';
+</script>
+
+<style scoped>
+#container {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  left: 0;
+  text-align: center;
+  transform: translateY(-50%);
+}
+
+#container strong {
+  font-size: 20px;
+  line-height: 26px;
+}
+
+#container p {
+  margin: 0;
+  color: #8c8c8c;
+  font-size: 16px;
+  line-height: 22px;
+}
+
+#container a {
+  text-decoration: none;
+}
+</style>
+
+
+==============================================================================
+FICHIER : src\views\auth\LoginPage.vue
+==============================================================================
+<template>
+  <AuthLayout>
+    <form class="form-container" @submit.prevent="handleLogin">
+      <p class="subtitle"><span class="highlight">Connectez-vous</span> ou créez votre compte</p>
+
+      <div class="input-group" :class="{ 'has-error': formError }">
+        <ion-input
+          v-model="email"
+          type="email"
+          autocomplete="email"
+          placeholder="Email"
+          class="custom-input"
+          required
+        />
+        <ion-icon :icon="arrowForwardOutline" class="input-icon" />
+      </div>
+
+      <div class="input-group" :class="{ 'has-error': formError }">
+        <ion-input
+          v-model="password"
+          type="password"
+          autocomplete="current-password"
+          placeholder="Mot de passe"
+          class="custom-input"
+          required
+        />
+      </div>
+
+      <p v-if="formError || authError" class="error-text" role="alert">
+        {{ formError || authError }}
+      </p>
+      <p v-if="!firebaseConfigured" class="configuration-message" role="status">
+        Firebase n’est pas encore configuré. Consultez FIREBASE_SETUP.md. Variables manquantes :
+        {{ missingFirebaseEnv.join(', ') }}.
+      </p>
+
+      <ion-button expand="block" class="start-btn" type="submit" :disabled="loading">
+        <ion-spinner v-if="loading" name="crescent" />
+        <template v-else>
+          Se connecter
+          <ion-icon slot="end" :icon="chevronForwardOutline" />
+        </template>
+      </ion-button>
+
+      <div class="separator">
+        <span>Ou continuer avec</span>
+      </div>
+
+      <ion-button
+        expand="block"
+        fill="outline"
+        class="google-btn"
+        type="button"
+        :disabled="loading || !firebaseConfigured"
+        @click="handleGoogleLogin"
+      >
+        <ion-icon slot="start" :icon="logoGoogle" />
+        Google
+      </ion-button>
+
+      <nav class="auth-links" aria-label="Options de connexion">
+        <RouterLink :to="{ name: 'forgot-password' }">Mot de passe oublié ?</RouterLink>
+        <RouterLink :to="{ name: 'register' }">Créer un compte</RouterLink>
+      </nav>
+    </form>
+  </AuthLayout>
+</template>
+
+<script setup lang="ts">
+import { ref } from 'vue';
+import { IonButton, IonIcon, IonInput, IonSpinner } from '@ionic/vue';
+import { logoGoogle, arrowForwardOutline, chevronForwardOutline } from 'ionicons/icons';
+import { RouterLink, useRoute, useRouter } from 'vue-router';
+
+import AuthLayout from '@/components/auth/AuthLayout.vue';
+import { firebaseConfigured, missingFirebaseEnv } from '@/infrastructure/firebase/firebaseConfig';
+import { getAuthErrorMessage, loginWithEmail, loginWithGoogle } from '@/services/auth/authService';
+import { useAuth } from '@/composables/useAuth';
+
+const email = ref('');
+const password = ref('');
+const formError = ref('');
+const loading = ref(false);
+const route = useRoute();
+const router = useRouter();
+const { errorMessage: authError, setUser } = useAuth();
+
+async function handleLogin() {
+  formError.value = '';
+
+  if (!email.value.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())) {
+    formError.value = 'Veuillez entrer une adresse email valide.';
+    return;
+  }
+  if (!password.value) {
+    formError.value = 'Veuillez entrer votre mot de passe.';
+    return;
+  }
+
+  loading.value = true;
+  try {
+    const user = await loginWithEmail(email.value, password.value);
+    setUser(user);
+    const redirect = route.query.redirect;
+    const destination =
+      typeof redirect === 'string' && redirect.startsWith('/') && !redirect.startsWith('//') ? redirect : '/dashboard';
+    await router.replace(destination);
+  } catch (error) {
+    formError.value = getAuthErrorMessage(error);
+  } finally {
+    loading.value = false;
+  }
+}
+
+async function handleGoogleLogin() {
+  formError.value = '';
+  loading.value = true;
+  try {
+    const user = await loginWithGoogle();
+    setUser(user);
+    await router.replace({ name: 'dashboard' });
+  } catch (error) {
+    formError.value = getAuthErrorMessage(error);
+  } finally {
+    loading.value = false;
+  }
+}
+</script>
+
+<style scoped>
+.subtitle {
+  color: #a0a0a0;
+  font-size: 1rem;
+  font-weight: 500;
+  margin-bottom: 15px;
+  text-align: center;
+}
+
+.subtitle .highlight {
+  color: #d4ff5a;
+  font-weight: 700;
+}
+
+.form-container {
+  width: 100%;
+  max-width: 400px;
+  margin: 0 auto;
+  margin-top: 5vh;
+}
+
+.input-group {
+  display: flex;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 30px;
+  padding: 0 15px;
+  margin-bottom: 5px;
+  transition: border-color 0.3s;
+}
+
+.input-group.has-error {
+  border-color: #eb445a;
+}
+
+.custom-input {
+  --color: white;
+  --placeholder-color: #888;
+  --padding-start: 10px;
+  --padding-end: 10px;
+  flex: 1;
+}
+
+.input-icon {
+  color: #888;
+  font-size: 20px;
+}
+
+.error-text {
+  color: #eb445a;
+  font-size: 0.85rem;
+  margin-left: 15px;
+  margin-bottom: 15px;
+}
+
+.start-btn {
+  --background: #d4ff5a;
+  --color: #000000;
+  --border-radius: 30px;
+  height: 55px;
+  font-weight: 700;
+  font-size: 1.1rem;
+  margin-top: 10px;
+}
+
+.configuration-message {
+  color: #ffd166;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  margin: 12px 4px;
+}
+
+.separator {
+  text-align: center;
+  margin: 30px 0 20px 0;
+  color: #888;
+  font-size: 0.9rem;
+}
+
+.google-btn {
+  --border-radius: 30px;
+  --border-color: rgba(255, 255, 255, 0.2);
+  --color: white;
+  height: 50px;
+  font-weight: 500;
+}
+
+.auth-links {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 20px;
+  font-size: 0.9rem;
+}
+
+.auth-links a {
+  color: #d4ff5a;
+}
+</style>
+
+
+==============================================================================
+FICHIER : src\views\auth\RegisterPage.vue
+==============================================================================
+<template>
+  <AuthLayout>
+    <form class="auth-form" @submit.prevent="handleRegister">
+      <h1>Créer un compte</h1>
+      <ion-input v-model="displayName" label="Nom affiché" label-placement="stacked" autocomplete="name" required />
+      <ion-input v-model="email" type="email" label="Email" label-placement="stacked" autocomplete="email" required />
+      <ion-input
+        v-model="password"
+        type="password"
+        label="Mot de passe"
+        label-placement="stacked"
+        autocomplete="new-password"
+        required
+      />
+      <ion-input
+        v-model="passwordConfirmation"
+        type="password"
+        label="Confirmer le mot de passe"
+        label-placement="stacked"
+        autocomplete="new-password"
+        required
+      />
+      <p v-if="message" class="form-message" role="alert">{{ message }}</p>
+      <p v-if="!firebaseConfigured" class="form-message configuration-message" role="status">
+        Firebase n’est pas encore configuré. Consultez FIREBASE_SETUP.md.
+      </p>
+      <ion-button expand="block" type="submit" :disabled="loading || !firebaseConfigured">
+        <ion-spinner v-if="loading" name="crescent" />
+        <span v-else>Créer mon compte</span>
+      </ion-button>
+      <RouterLink :to="{ name: 'login' }">Déjà inscrit ? Se connecter</RouterLink>
+    </form>
+  </AuthLayout>
+</template>
+
+<script setup lang="ts">
+import { ref } from 'vue';
+import { IonButton, IonInput, IonSpinner } from '@ionic/vue';
+import { RouterLink, useRouter } from 'vue-router';
+
+import { registerWithEmail, getAuthErrorMessage } from '@/services/auth/authService';
+import { firebaseConfigured } from '@/infrastructure/firebase/firebaseConfig';
+import { useAuth } from '@/composables/useAuth';
+import AuthLayout from '@/components/auth/AuthLayout.vue';
+
+const displayName = ref('');
+const email = ref('');
+const password = ref('');
+const passwordConfirmation = ref('');
+const message = ref('');
+const loading = ref(false);
+const router = useRouter();
+const { setUser } = useAuth();
+
+async function handleRegister() {
+  message.value = '';
+  if (displayName.value.trim().length < 2) {
+    message.value = 'Le nom affiché doit contenir au moins 2 caractères.';
+    return;
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())) {
+    message.value = 'Veuillez entrer une adresse email valide.';
+    return;
+  }
+  if (password.value.length < 6) {
+    message.value = 'Choisissez un mot de passe d’au moins 6 caractères.';
+    return;
+  }
+  if (password.value !== passwordConfirmation.value) {
+    message.value = 'Les deux mots de passe ne correspondent pas.';
+    return;
+  }
+
+  loading.value = true;
+  try {
+    const user = await registerWithEmail({
+      displayName: displayName.value,
+      email: email.value,
+      password: password.value,
+    });
+    setUser(user);
+    await router.replace({ name: 'dashboard' });
+  } catch (error) {
+    message.value = getAuthErrorMessage(error);
+  } finally {
+    loading.value = false;
+  }
+}
+</script>
+
+<style scoped>
+.auth-form {
+  display: grid;
+  gap: 16px;
+  width: min(100%, 400px);
+  margin: 5vh auto 0;
+  color: white;
+}
+
+.auth-form h1 {
+  text-align: center;
+}
+
+.auth-form ion-input {
+  --background: rgba(255, 255, 255, 0.1);
+  --color: white;
+  --border-radius: 12px;
+  --padding-start: 14px;
+}
+
+.auth-form a {
+  color: #d4ff5a;
+  text-align: center;
+}
+
+.form-message {
+  color: #ff7b88;
+  margin: 0;
+}
+
+.configuration-message {
+  color: #ffd166;
+}
+</style>
+
+
+==============================================================================
+FICHIER : src\views\auth\ForgotPasswordPage.vue
+==============================================================================
+<template>
+  <AuthLayout>
+    <form class="auth-form" @submit.prevent="handleReset">
+      <h1>Réinitialiser le mot de passe</h1>
+      <p>Un lien de réinitialisation sera envoyé à votre adresse email.</p>
+      <ion-input v-model="email" type="email" label="Email" label-placement="stacked" autocomplete="email" required />
+      <p v-if="message" :class="{ success }" class="form-message" role="status">
+        {{ message }}
+      </p>
+      <ion-button expand="block" type="submit" :disabled="loading">
+        <ion-spinner v-if="loading" name="crescent" />
+        <span v-else>Envoyer le lien</span>
+      </ion-button>
+      <RouterLink :to="{ name: 'login' }">Retour à la connexion</RouterLink>
+    </form>
+  </AuthLayout>
+</template>
+
+<script setup lang="ts">
+import { ref } from 'vue';
+import { IonButton, IonInput, IonSpinner } from '@ionic/vue';
+import { RouterLink } from 'vue-router';
+
+import { getAuthErrorMessage, resetPassword } from '@/services/auth/authService';
+import AuthLayout from '@/components/auth/AuthLayout.vue';
+
+const email = ref('');
+const message = ref('');
+const success = ref(false);
+const loading = ref(false);
+
+async function handleReset() {
+  message.value = '';
+  success.value = false;
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())) {
+    message.value = 'Veuillez entrer une adresse email valide.';
+    return;
+  }
+
+  loading.value = true;
+  try {
+    await resetPassword(email.value);
+    success.value = true;
+    message.value = 'Si un compte existe pour cette adresse, un lien de réinitialisation a été envoyé.';
+  } catch (error) {
+    message.value = getAuthErrorMessage(error);
+  } finally {
+    loading.value = false;
+  }
+}
+</script>
+
+<style scoped>
+.auth-form {
+  display: grid;
+  gap: 16px;
+  width: min(100%, 400px);
+  margin: 5vh auto 0;
+  color: white;
+}
+
+.auth-form h1,
+.auth-form > p {
+  text-align: center;
+}
+
+.auth-form ion-input {
+  --background: rgba(255, 255, 255, 0.1);
+  --color: white;
+  --border-radius: 12px;
+  --padding-start: 14px;
+}
+
+.auth-form a {
+  color: #d4ff5a;
+  text-align: center;
+}
+
+.form-message {
+  color: #ff7b88;
+  margin: 0;
+}
+
+.form-message.success {
+  color: #d4ff5a;
+}
+</style>
+
+
+==============================================================================
+FICHIER : src\views\dashboard\DashboardPage.vue
+==============================================================================
+<template>
+  <ion-page>
+    <ion-header>
+      <ion-toolbar>
+        <ion-title>Tableau de bord</ion-title>
+        <ion-buttons slot="end">
+          <ion-button :disabled="loading" @click="handleLogout">Déconnexion</ion-button>
+        </ion-buttons>
+      </ion-toolbar>
+    </ion-header>
+    <ion-content class="ion-padding">
+      <section class="welcome">
+        <p class="eyebrow">JOURNAL TRADING</p>
+        <h1>Votre espace de suivi</h1>
+        <p>Enregistrez vos transactions pour commencer à suivre vos performances.</p>
+      </section>
+      <ion-card>
+        <ion-card-header>
+          <ion-card-title>Aucune donnée pour le moment</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          Le capital, les résultats et les graphiques apparaîtront après l’ajout de vos premiers trades.
+        </ion-card-content>
+      </ion-card>
+      <ion-button router-link="/trades/new" expand="block">Ajouter une transaction</ion-button>
+      <p v-if="errorMessage" class="error-message" role="alert">{{ errorMessage }}</p>
+    </ion-content>
+  </ion-page>
+</template>
+
+<script setup lang="ts">
+import { ref } from 'vue';
+import {
+  IonButton,
+  IonButtons,
+  IonCard,
+  IonCardContent,
+  IonCardHeader,
+  IonCardTitle,
+  IonContent,
+  IonHeader,
+  IonPage,
+  IonTitle,
+  IonToolbar,
+} from '@ionic/vue';
+import { useRouter } from 'vue-router';
+
+import { useAuth } from '@/composables/useAuth';
+import { getAuthErrorMessage, logout } from '@/services/auth/authService';
+
+const router = useRouter();
+const loading = ref(false);
+const errorMessage = ref('');
+const { setUser } = useAuth();
+
+async function handleLogout() {
+  loading.value = true;
+  errorMessage.value = '';
+  try {
+    await logout();
+    setUser(null);
+    await router.replace({ name: 'login' });
+  } catch (error) {
+    errorMessage.value = getAuthErrorMessage(error);
+  } finally {
+    loading.value = false;
+  }
+}
+</script>
+
+<style scoped>
+.welcome {
+  margin: 1.5rem 0 2rem;
+}
+
+.eyebrow {
+  color: var(--ion-color-primary);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.welcome h1 {
+  margin: 0.4rem 0;
+}
+
+.welcome > p:last-child,
+.error-message {
+  color: var(--ion-color-medium);
+}
+
+.error-message {
+  color: var(--ion-color-danger);
+}
+</style>
+
+
+==============================================================================
+FICHIER : src\views\trades\TradesPage.vue
+==============================================================================
+<template>
+  <ion-page>
+    <ion-header>
+      <ion-toolbar>
+        <ion-title>Transactions</ion-title>
+      </ion-toolbar>
+    </ion-header>
+    <ion-content class="ion-padding">
+      <FeaturePlaceholder title="Transactions" />
+    </ion-content>
+  </ion-page>
+</template>
+
+<script setup lang="ts">
+import { IonContent, IonHeader, IonPage, IonTitle, IonToolbar } from '@ionic/vue';
+
+import FeaturePlaceholder from '@/components/shared/FeaturePlaceholder.vue';
+</script>
+
+
+==============================================================================
+FICHIER : src\views\trades\AddTradePage.vue
+==============================================================================
+<template>
+  <ion-page>
+    <ion-header>
+      <ion-toolbar>
+        <ion-title>Nouvelle transaction</ion-title>
+      </ion-toolbar>
+    </ion-header>
+    <ion-content class="ion-padding">
+      <FeaturePlaceholder title="Nouvelle transaction" />
+    </ion-content>
+  </ion-page>
+</template>
+
+<script setup lang="ts">
+import { IonContent, IonHeader, IonPage, IonTitle, IonToolbar } from '@ionic/vue';
+
+import FeaturePlaceholder from '@/components/shared/FeaturePlaceholder.vue';
+</script>
+
+
+==============================================================================
+FICHIER : src\views\trades\EditTradePage.vue
+==============================================================================
+<template>
+  <ion-page>
+    <ion-header>
+      <ion-toolbar>
+        <ion-title>Modifier la transaction</ion-title>
+      </ion-toolbar>
+    </ion-header>
+    <ion-content class="ion-padding">
+      <FeaturePlaceholder title="Modifier la transaction" />
+    </ion-content>
+  </ion-page>
+</template>
+
+<script setup lang="ts">
+import { IonContent, IonHeader, IonPage, IonTitle, IonToolbar } from '@ionic/vue';
+
+import FeaturePlaceholder from '@/components/shared/FeaturePlaceholder.vue';
+</script>
+
+
+==============================================================================
+FICHIER : src\views\trades\TradeDetailPage.vue
+==============================================================================
+<template>
+  <ion-page>
+    <ion-header>
+      <ion-toolbar>
+        <ion-title>Détail de la transaction</ion-title>
+      </ion-toolbar>
+    </ion-header>
+    <ion-content class="ion-padding">
+      <FeaturePlaceholder title="Détail de la transaction" />
+    </ion-content>
+  </ion-page>
+</template>
+
+<script setup lang="ts">
+import { IonContent, IonHeader, IonPage, IonTitle, IonToolbar } from '@ionic/vue';
+
+import FeaturePlaceholder from '@/components/shared/FeaturePlaceholder.vue';
+</script>
+
+
+==============================================================================
+FICHIER : src\views\statistics\StatisticsPage.vue
+==============================================================================
+<template>
+  <ion-page>
+    <ion-header>
+      <ion-toolbar>
+        <ion-title>Statistiques</ion-title>
+      </ion-toolbar>
+    </ion-header>
+    <ion-content class="ion-padding">
+      <FeaturePlaceholder title="Statistiques" />
+    </ion-content>
+  </ion-page>
+</template>
+
+<script setup lang="ts">
+import { IonContent, IonHeader, IonPage, IonTitle, IonToolbar } from '@ionic/vue';
+
+import FeaturePlaceholder from '@/components/shared/FeaturePlaceholder.vue';
+</script>
+
+
+==============================================================================
+FICHIER : src\views\profile\ProfilePage.vue
+==============================================================================
+<template>
+  <ion-page>
+    <ion-header>
+      <ion-toolbar>
+        <ion-title>Profil</ion-title>
+      </ion-toolbar>
+    </ion-header>
+    <ion-content class="ion-padding">
+      <FeaturePlaceholder title="Profil" />
+    </ion-content>
+  </ion-page>
+</template>
+
+<script setup lang="ts">
+import { IonContent, IonHeader, IonPage, IonTitle, IonToolbar } from '@ionic/vue';
+
+import FeaturePlaceholder from '@/components/shared/FeaturePlaceholder.vue';
+</script>
+
+
+==============================================================================
+FICHIER : src\views\notifications\NotificationsPage.vue
+==============================================================================
+<template>
+  <ion-page>
+    <ion-header>
+      <ion-toolbar>
+        <ion-title>Notifications</ion-title>
+      </ion-toolbar>
+    </ion-header>
+    <ion-content class="ion-padding">
+      <FeaturePlaceholder title="Notifications" />
+    </ion-content>
+  </ion-page>
+</template>
+
+<script setup lang="ts">
+import { IonContent, IonHeader, IonPage, IonTitle, IonToolbar } from '@ionic/vue';
+
+import FeaturePlaceholder from '@/components/shared/FeaturePlaceholder.vue';
+</script>
+
+
+==============================================================================
+FICHIER : src\components\auth\AuthLayout.vue
+==============================================================================
+<template>
+  <ion-page>
+    <ion-content :fullscreen="true" class="custom-background">
+      <div class="auth-wrapper">
+        <header class="brand-header">
+          <div class="logo-container">
+            <span class="logo-text">Journal</span><span class="logo-accent"> Trading</span>
+          </div>
+        </header>
+        <slot />
+      </div>
+    </ion-content>
+  </ion-page>
+</template>
+
+<script setup lang="ts">
+import { IonContent, IonPage } from '@ionic/vue';
+</script>
+
+<style scoped>
+.custom-background {
+  --background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+  color: white;
+}
+
+.auth-wrapper {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 100%;
+  padding: 20px;
+}
+
+.brand-header {
+  margin-top: 10vh;
+  text-align: center;
+}
+
+.logo-container {
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  margin-bottom: 10px;
+}
+
+.logo-text,
+.logo-accent {
+  font-size: 3.5rem;
+  font-weight: 900;
+  letter-spacing: -2px;
+}
+
+.logo-text {
+  color: #ffffff;
+}
+
+.logo-accent {
+  color: #d4ff5a;
+}
+
+@media (max-width: 380px) {
+  .logo-text,
+  .logo-accent {
+    font-size: 2.8rem;
+  }
+}
+</style>
+
+
+==============================================================================
+FICHIER : src\components\shared\MainLayout.vue
+==============================================================================
+<template>
+  <ion-tabs>
+    <ion-router-outlet />
+    <ion-tab-bar slot="bottom">
+      <ion-tab-button tab="dashboard" href="/dashboard">
+        <ion-icon :icon="gridOutline" />
+        <ion-label>Accueil</ion-label>
+      </ion-tab-button>
+      <ion-tab-button tab="trades" href="/trades">
+        <ion-icon :icon="swapHorizontalOutline" />
+        <ion-label>Trades</ion-label>
+      </ion-tab-button>
+      <ion-tab-button tab="statistics" href="/statistics">
+        <ion-icon :icon="statsChartOutline" />
+        <ion-label>Stats</ion-label>
+      </ion-tab-button>
+      <ion-tab-button tab="profile" href="/profile">
+        <ion-icon :icon="personOutline" />
+        <ion-label>Profil</ion-label>
+      </ion-tab-button>
+    </ion-tab-bar>
+  </ion-tabs>
+</template>
+
+<script setup lang="ts">
+import { IonIcon, IonLabel, IonRouterOutlet, IonTabBar, IonTabButton, IonTabs } from '@ionic/vue';
+import { gridOutline, personOutline, statsChartOutline, swapHorizontalOutline } from 'ionicons/icons';
+</script>
+
+
+==============================================================================
+FICHIER : src\components\shared\FeaturePlaceholder.vue
+==============================================================================
+<template>
+  <section class="empty-state">
+    <h2>{{ title }}</h2>
+    <p>Cette page est un point de départ pour la fonctionnalité.</p>
+  </section>
+</template>
+
+<script setup lang="ts">
+defineProps<{ title: string }>();
+</script>
+
+<style scoped>
+.empty-state {
+  margin: 20vh auto 0;
+  max-width: 34rem;
+  text-align: center;
+}
+
+.empty-state p {
+  color: var(--ion-color-medium);
+}
+</style>
+
+
+==============================================================================
+FICHIER : src\services\auth\authService.ts
+==============================================================================
+import { Capacitor } from '@capacitor/core';
+import { FirebaseError } from 'firebase/app';
+import {
+  createUserWithEmailAndPassword,
+  getAdditionalUserInfo,
+  GoogleAuthProvider,
+  onAuthStateChanged,
+  sendPasswordResetEmail,
+  signInWithEmailAndPassword,
+  signInWithPopup,
+  signOut,
+  updateProfile,
+} from 'firebase/auth';
+import type { User, Unsubscribe } from 'firebase/auth';
+
+import type { RegisterInput } from '@/types/auth.types';
+import { auth } from '@/infrastructure/firebase/firebase';
+import { createUserProfile } from '@/infrastructure/firebase/firestore';
+
+function requireAuth() {
+  if (!auth) {
+    throw new Error('firebase/not-configured');
+  }
+
+  return auth;
+}
+
+export async function registerWithEmail(input: RegisterInput): Promise<User> {
+  const credentials = await createUserWithEmailAndPassword(requireAuth(), input.email.trim(), input.password);
+  const displayName = input.displayName.trim();
+
+  if (displayName) {
+    await updateProfile(credentials.user, { displayName });
+  }
+
+  await createUserProfile(credentials.user, displayName);
+  return credentials.user;
+}
+
+export async function loginWithEmail(email: string, password: string): Promise<User> {
+  const credentials = await signInWithEmailAndPassword(requireAuth(), email.trim(), password);
+
+  return credentials.user;
+}
+
+export async function logout(): Promise<void> {
+  await signOut(requireAuth());
+}
+
+export async function resetPassword(email: string): Promise<void> {
+  await sendPasswordResetEmail(requireAuth(), email.trim());
+}
+
+export async function loginWithGoogle(): Promise<User> {
+  if (Capacitor.isNativePlatform()) {
+    throw new Error('auth/google-native-not-configured');
+  }
+
+  const credentials = await signInWithPopup(requireAuth(), new GoogleAuthProvider());
+  const additionalInfo = getAdditionalUserInfo(credentials);
+
+  if (additionalInfo?.isNewUser) {
+    await createUserProfile(credentials.user, credentials.user.displayName ?? '');
+  }
+
+  return credentials.user;
+}
+
+export function observeAuthState(onUser: (user: User | null) => void, onError: (error: Error) => void): Unsubscribe {
+  if (!auth) {
+    onUser(null);
+    return () => undefined;
+  }
+
+  return onAuthStateChanged(auth, onUser, onError);
+}
+
+export function getAuthErrorMessage(error: unknown): string {
+  if (!(error instanceof FirebaseError)) {
+    if (error instanceof Error && error.message === 'firebase/not-configured') {
+      return 'La connexion Firebase n’est pas configurée. Consultez FIREBASE_SETUP.md.';
+    }
+
+    if (error instanceof Error && error.message === 'auth/google-native-not-configured') {
+      return 'Google sur Android nécessite une configuration OAuth native. La connexion par email reste disponible.';
+    }
+
+    return 'Une erreur inattendue est survenue. Veuillez réessayer.';
+  }
+
+  switch (error.code) {
+    case 'auth/invalid-email':
+      return 'Cette adresse email n’est pas valide.';
+    case 'auth/invalid-credential':
+    case 'auth/user-not-found':
+    case 'auth/wrong-password':
+      return 'Email ou mot de passe incorrect.';
+    case 'auth/email-already-in-use':
+      return 'Un compte existe déjà avec cette adresse email.';
+    case 'auth/weak-password':
+      return 'Choisissez un mot de passe d’au moins 6 caractères.';
+    case 'auth/too-many-requests':
+      return 'Trop de tentatives. Veuillez réessayer plus tard.';
+    case 'auth/popup-closed-by-user':
+      return 'La fenêtre de connexion Google a été fermée.';
+    default:
+      return 'La connexion a échoué. Vérifiez la configuration Firebase puis réessayez.';
+  }
+}
+
+
+==============================================================================
+FICHIER : src\composables\useAuth.ts
+==============================================================================
+import type { User } from 'firebase/auth';
+import { ref, shallowRef } from 'vue';
+import type { Ref, ShallowRef } from 'vue';
+
+import { getAuthErrorMessage, observeAuthState } from '@/services/auth/authService';
+
+interface AuthState {
+  user: ShallowRef<User | null>;
+  ready: Ref<boolean>;
+  errorMessage: Ref<string>;
+  setUser: (user: User | null) => void;
+  waitUntilReady: () => Promise<User | null>;
+}
+
+const user = shallowRef<User | null>(null);
+const ready = ref(false);
+const errorMessage = ref('');
+let initialState: Promise<void> | undefined;
+
+function initializeAuthState(): Promise<void> {
+  if (initialState) {
+    return initialState;
+  }
+
+  initialState = new Promise((resolve) => {
+    let firstEvent = true;
+
+    observeAuthState(
+      (currentUser) => {
+        user.value = currentUser;
+        ready.value = true;
+
+        if (firstEvent) {
+          firstEvent = false;
+          resolve();
+        }
+      },
+      (error) => {
+        errorMessage.value = getAuthErrorMessage(error);
+        ready.value = true;
+
+        if (firstEvent) {
+          firstEvent = false;
+          resolve();
+        }
+      },
+    );
+  });
+
+  return initialState;
+}
+
+export function useAuth(): AuthState {
+  return {
+    user,
+    ready,
+    errorMessage,
+    setUser: (currentUser: User | null) => {
+      user.value = currentUser;
+      ready.value = true;
+      errorMessage.value = '';
+    },
+    waitUntilReady: async () => {
+      await initializeAuthState();
+      return user.value;
+    },
+  };
+}
+
+
+==============================================================================
+FICHIER : src\types\auth.types.ts
+==============================================================================
+export interface RegisterInput {
+  displayName: string;
+  email: string;
+  password: string;
+}
+
+
+==============================================================================
+FICHIER : src\types\trade.types.ts
+==============================================================================
+import type { Timestamp } from 'firebase/firestore';
+
+export type TradeDirection = 'BUY' | 'SELL';
+export type TradeResult = 'WIN' | 'LOSS' | 'BREAK_EVEN' | 'OPEN';
+
+export interface TradeInput {
+  symbol: string;
+  type: TradeDirection;
+  entryPrice: number;
+  exitPrice: number | null;
+  stopLoss: number | null;
+  takeProfit: number | null;
+  lotSize: number;
+  profit: number;
+  result: TradeResult;
+  strategy: string;
+  note: string;
+  imageUrls: string[];
+  openedAt: Timestamp;
+  closedAt: Timestamp | null;
+}
+
+export interface TradeDocument extends TradeInput {
+  createdAt: Timestamp;
+  updatedAt: Timestamp;
+}
+
+
+==============================================================================
+FICHIER : src\types\profile.types.ts
+==============================================================================
+import type { Timestamp } from 'firebase/firestore';
+
+export interface UserProfile {
+  uid: string;
+  displayName: string;
+  email: string;
+  capital: number;
+  currency: string;
+  createdAt: Timestamp;
+  updatedAt: Timestamp;
+}
+
+
+==============================================================================
+FICHIER : src\types\notification.types.ts
+==============================================================================
+import type { Timestamp } from 'firebase/firestore';
+
+export interface UserNotification {
+  title: string;
+  message: string;
+  type: string;
+  read: boolean;
+  createdAt: Timestamp;
+}
+
+
+==============================================================================
+FICHIER : src\infrastructure\firebase\firebaseConfig.ts
+==============================================================================
+import type { FirebaseOptions } from 'firebase/app';
+
+export const firebaseConfig: FirebaseOptions = {
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
+  appId: import.meta.env.VITE_FIREBASE_APP_ID,
+};
+
+const requiredFirebaseEnv: [string, string | undefined][] = [
+  ['VITE_FIREBASE_API_KEY', firebaseConfig.apiKey],
+  ['VITE_FIREBASE_AUTH_DOMAIN', firebaseConfig.authDomain],
+  ['VITE_FIREBASE_PROJECT_ID', firebaseConfig.projectId],
+  ['VITE_FIREBASE_STORAGE_BUCKET', firebaseConfig.storageBucket],
+  ['VITE_FIREBASE_MESSAGING_SENDER_ID', firebaseConfig.messagingSenderId],
+  ['VITE_FIREBASE_APP_ID', firebaseConfig.appId],
+];
+
+export const missingFirebaseEnv = requiredFirebaseEnv.filter(([, value]) => !value).map(([name]) => name);
+export const firebaseConfigured = missingFirebaseEnv.length === 0;
+
+
+==============================================================================
+FICHIER : src\infrastructure\firebase\firebase.ts
+==============================================================================
+import { getApp, getApps, initializeApp } from 'firebase/app';
+import { getAuth } from 'firebase/auth';
+
+import { firebaseConfig, firebaseConfigured } from './firebaseConfig';
+
+export const firebaseApp = firebaseConfigured
+  ? getApps().length > 0
+    ? getApp()
+    : initializeApp(firebaseConfig)
+  : null;
+
+export const auth = firebaseApp ? getAuth(firebaseApp) : null;
+
+
+==============================================================================
+FICHIER : src\infrastructure\firebase\firestore.ts
+==============================================================================
+import type { User } from 'firebase/auth';
+import { getFirestore, doc, serverTimestamp, setDoc } from 'firebase/firestore';
+
+import { firebaseApp } from './firebase';
+
+export const db = firebaseApp ? getFirestore(firebaseApp) : null;
+
+export async function createUserProfile(user: User, displayName: string): Promise<void> {
+  if (!db) {
+    throw new Error('firebase/not-configured');
+  }
+
+  const timestamp = serverTimestamp();
+
+  await setDoc(doc(db, 'users', user.uid), {
+    uid: user.uid,
+    displayName,
+    email: user.email ?? '',
+    capital: 0,
+    currency: 'USD',
+    createdAt: timestamp,
+    updatedAt: timestamp,
+  });
+}
+
+
+==============================================================================
+FICHIER : src\infrastructure\cloudinary\cloudinaryService.ts
+==============================================================================
+const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024;
+const ALLOWED_IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
+
+interface CloudinaryUploadResponse {
+  secure_url: string;
+  public_id: string;
+}
+
+function isCloudinaryUploadResponse(value: unknown): value is CloudinaryUploadResponse {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'secure_url' in value &&
+    typeof value.secure_url === 'string' &&
+    value.secure_url.startsWith('https://') &&
+    'public_id' in value &&
+    typeof value.public_id === 'string'
+  );
+}
+
+export async function uploadTradeImage(file: File): Promise<string> {
+  if (!ALLOWED_IMAGE_TYPES.has(file.type)) {
+    throw new Error('cloudinary/unsupported-image-type');
+  }
+  if (file.size === 0 || file.size > MAX_IMAGE_SIZE_BYTES) {
+    throw new Error('cloudinary/image-size-limit');
+  }
+
+  const cloudName = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME;
+  const uploadPreset = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET;
+  if (!cloudName || !uploadPreset) {
+    throw new Error('cloudinary/not-configured');
+  }
+
+  const formData = new FormData();
+  formData.append('file', file);
+  formData.append('upload_preset', uploadPreset);
+
+  const response = await fetch(`https://api.cloudinary.com/v1_1/${encodeURIComponent(cloudName)}/image/upload`, {
+    method: 'POST',
+    body: formData,
+  });
+
+  if (!response.ok) {
+    throw new Error(`cloudinary/upload-failed-${response.status}`);
+  }
+
+  const result: unknown = await response.json();
+  if (!isCloudinaryUploadResponse(result)) {
+    throw new Error('cloudinary/invalid-response');
+  }
+
+  return result.secure_url;
+}
+
+
+==============================================================================
+FICHIER : src\infrastructure\notifications\pushNotificationService.ts
+==============================================================================
+import { Capacitor } from '@capacitor/core';
+import { LocalNotifications } from '@capacitor/local-notifications';
+import { PushNotifications } from '@capacitor/push-notifications';
+
+async function ensureLocalNotificationPermission(): Promise<void> {
+  let permission = await LocalNotifications.checkPermissions();
+  if (permission.display !== 'granted') {
+    permission = await LocalNotifications.requestPermissions();
+  }
+  if (permission.display !== 'granted') {
+    throw new Error('notifications/permission-denied');
+  }
+}
+
+export async function notifyTradeSaved(symbol: string): Promise<void> {
+  if (!Capacitor.isNativePlatform()) {
+    throw new Error('notifications/native-platform-required');
+  }
+
+  await ensureLocalNotificationPermission();
+  await LocalNotifications.schedule({
+    notifications: [
+      {
+        id: Math.floor(Date.now() % 2_147_483_647),
+        title: 'Journal Trading',
+        body: `Le trade ${symbol} a été enregistré.`,
+        schedule: { at: new Date(Date.now() + 1_000) },
+      },
+    ],
+  });
+}
+
+export async function scheduleDailyJournalReminder(hour: number, minute: number): Promise<void> {
+  if (!Capacitor.isNativePlatform()) {
+    throw new Error('notifications/native-platform-required');
+  }
+  if (!Number.isInteger(hour) || hour < 0 || hour > 23 || !Number.isInteger(minute) || minute < 0 || minute > 59) {
+    throw new Error('notifications/invalid-reminder-time');
+  }
+
+  await ensureLocalNotificationPermission();
+  await LocalNotifications.schedule({
+    notifications: [
+      {
+        id: 7001,
+        title: 'Complétez votre journal',
+        body: 'Prenez un moment pour mettre à jour votre journal de trading.',
+        schedule: { on: { hour, minute }, repeats: true },
+      },
+    ],
+  });
+}
+
+export async function registerPushNotifications(callbacks: {
+  onToken: (token: string) => void;
+  onReceived: (notification: unknown) => void;
+  onAction: (action: unknown) => void;
+}): Promise<() => Promise<void>> {
+  if (!Capacitor.isNativePlatform()) {
+    throw new Error('notifications/native-platform-required');
+  }
+
+  const permission = await PushNotifications.requestPermissions();
+  if (permission.receive !== 'granted') {
+    throw new Error('notifications/permission-denied');
+  }
+
+  const listeners = await Promise.all([
+    PushNotifications.addListener('registration', ({ value }) => callbacks.onToken(value)),
+    PushNotifications.addListener('pushNotificationReceived', (notification) => callbacks.onReceived(notification)),
+    PushNotifications.addListener('pushNotificationActionPerformed', (action) => callbacks.onAction(action)),
+  ]);
+
+  try {
+    await PushNotifications.register();
+  } catch (error) {
+    await Promise.all(listeners.map((listener) => listener.remove()));
+    throw error;
+  }
+
+  return async () => {
+    await Promise.all(listeners.map((listener) => listener.remove()));
+  };
+}
+
+
+==============================================================================
+FICHIER : src\theme\variables.css
+==============================================================================
+:root {
+  --ion-color-primary: #d4ff5a;
+  --ion-color-primary-rgb: 212, 255, 90;
+  --ion-color-primary-contrast: #10150a;
+  --ion-color-primary-contrast-rgb: 16, 21, 10;
+  --ion-color-primary-shade: #badf4f;
+  --ion-color-primary-tint: #d8ff6b;
+  --ion-color-success: #22c55e;
+  --ion-color-danger: #ef4444;
+  --ion-background-color: #0b1120;
+  --ion-text-color: #f8fafc;
+}
+
+
+==============================================================================
+FICHIER : src\theme\global.css
+==============================================================================
+html,
+body,
+#app {
+  min-height: 100%;
+}
+
+body {
+  font-family:
+    Inter,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif;
+}
+
+ion-content {
+  --background: #0b1120;
+}
+
+
+==============================================================================
+FICHIER : src\theme\components.css
+==============================================================================
+ion-card {
+  --background: #151f32;
+  --color: #f8fafc;
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  border-radius: 18px;
+  box-shadow: none;
+}
+
+ion-toolbar {
+  --background: #0b1120;
+  --color: #f8fafc;
+}
+
+
+==============================================================================
+FICHIER : firestore.rules
+==============================================================================
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function ownsUser(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    function validUserProfile(uid) {
+      let data = request.resource.data;
+      return data.keys().hasAll([
+          'uid', 'displayName', 'email', 'capital', 'currency', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'displayName', 'email', 'capital', 'currency', 'createdAt', 'updatedAt'
+        ])
+        && data.uid == uid
+        && data.email == request.auth.token.email
+        && data.displayName is string
+        && data.email is string
+        && data.capital is number
+        && data.capital >= 0
+        && data.currency is string
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function validTrade() {
+      let data = request.resource.data;
+      return data.keys().hasAll([
+          'symbol', 'type', 'entryPrice', 'exitPrice', 'stopLoss', 'takeProfit',
+          'lotSize', 'profit', 'result', 'strategy', 'note', 'imageUrls',
+          'openedAt', 'closedAt', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'symbol', 'type', 'entryPrice', 'exitPrice', 'stopLoss', 'takeProfit',
+          'lotSize', 'profit', 'result', 'strategy', 'note', 'imageUrls',
+          'openedAt', 'closedAt', 'createdAt', 'updatedAt'
+        ])
+        && data.symbol is string
+        && data.symbol.size() > 0
+        && data.type in ['BUY', 'SELL']
+        && data.entryPrice is number
+        && data.entryPrice > 0
+        && (data.exitPrice == null || data.exitPrice is number)
+        && (data.stopLoss == null || data.stopLoss is number)
+        && (data.takeProfit == null || data.takeProfit is number)
+        && data.lotSize is number
+        && data.lotSize > 0
+        && data.profit is number
+        && data.result in ['WIN', 'LOSS', 'BREAK_EVEN', 'OPEN']
+        && data.strategy is string
+        && data.note is string
+        && data.imageUrls is list
+        && data.imageUrls.size() <= 10
+        && data.openedAt is timestamp
+        && (data.closedAt == null || data.closedAt is timestamp)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function validNotification() {
+      let data = request.resource.data;
+      return data.keys().hasAll(['title', 'message', 'type', 'read', 'createdAt'])
+        && data.keys().hasOnly(['title', 'message', 'type', 'read', 'createdAt'])
+        && data.title is string
+        && data.message is string
+        && data.type is string
+        && data.read is bool
+        && data.createdAt is timestamp;
+    }
+
+    match /users/{uid} {
+      allow read: if ownsUser(uid);
+      allow create: if ownsUser(uid) && validUserProfile(uid);
+      allow update: if ownsUser(uid)
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['displayName', 'capital', 'currency', 'updatedAt'])
+        && validUserProfile(uid);
+      allow delete: if false;
+
+      match /trades/{tradeId} {
+        allow read: if ownsUser(uid);
+        allow create: if ownsUser(uid) && validTrade();
+        allow update: if ownsUser(uid)
+          && request.resource.data.createdAt == resource.data.createdAt
+          && validTrade();
+        allow delete: if ownsUser(uid);
+      }
+
+      match /notifications/{notificationId} {
+        allow read: if ownsUser(uid);
+        allow create: if ownsUser(uid) && validNotification();
+        allow update: if ownsUser(uid)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read'])
+          && validNotification();
+        allow delete: if ownsUser(uid);
+      }
+    }
+  }
+}
+
+
+==============================================================================
+FICHIER : firestore.indexes.json
+==============================================================================
+{
+  "indexes": [
+    {
+      "collectionGroup": "trades",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "result", "order": "ASCENDING" },
+        { "fieldPath": "openedAt", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "notifications",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "read", "order": "ASCENDING" },
+        { "fieldPath": "createdAt", "order": "DESCENDING" }
+      ]
+    }
+  ],
+  "fieldOverrides": []
+}
+
+
+==============================================================================
+FICHIER : firebase.json
+==============================================================================
+{
+  "firestore": {
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  }
+}
+
+
+==============================================================================
+FICHIER : tests\unit\example.spec.ts
+==============================================================================
+import { mount } from '@vue/test-utils';
+import { describe, expect, test } from 'vitest';
+
+import DashboardPage from '@/views/dashboard/DashboardPage.vue';
+
+describe('DashboardPage.vue', () => {
+  test('shows an honest empty state before any trades are recorded', () => {
+    const wrapper = mount(DashboardPage);
+    expect(wrapper.text()).toContain('Aucune donnée pour le moment');
+    expect(wrapper.text()).toContain('Ajouter une transaction');
+  });
+});
+
+
+==============================================================================
+FICHIER : tests\e2e\app.spec.ts
+==============================================================================
+import { expect, test } from '@playwright/test';
+
+test('visits the login page from the app root', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('button', { name: 'Se connecter' })).toBeVisible();
+  await expect(page.getByRole('textbox').first()).toBeVisible();
+});
+
+
+==============================================================================
+FICHIER : README.md
+==============================================================================
+# Journal Trading
+
+Application mobile Ionic Vue destinée à tenir un journal personnel de trading. Elle ne passe aucun ordre auprès d’un broker.
+
+## Technologies
+
+- Vue 3, TypeScript, Ionic Vue 9 et Vite 8
+- Firebase Authentication et Cloud Firestore
+- Cloudinary pour les captures d’écran
+- Capacitor 8 pour Android et les notifications natives
+- Chart.js / vue-chartjs pour les futurs graphiques
+
+## Architecture
+
+- `src/views/` : toutes les pages Ionic Vue, organisées par fonctionnalité
+- `src/router/` : routes et contrôle d’accès
+- `src/components/` : composants visuels par fonctionnalité et partagés
+- `src/services/`, `src/composables/`, `src/types/` : logique et contrats TypeScript
+- `src/infrastructure/` : intégrations Firebase, Cloudinary et notifications
+- `firestore.rules` : règles d’accès Firestore
+
+Les pages métier de trades, statistiques et notifications sont des points d’intégration; les formulaires et requêtes métier restent à développer.
+
+## Installation locale
+
+Prérequis : Node.js pris en charge par Vite 8, npm et Git.
+
+```powershell
+npm ci
+Copy-Item .env.example .env
+npm run dev
+```
+
+Renseignez ensuite les variables dans `.env` en suivant [FIREBASE_SETUP.md](./FIREBASE_SETUP.md) et [CLOUDINARY_SETUP.md](./CLOUDINARY_SETUP.md). Sans ces valeurs, l’interface de connexion reste accessible et affiche les variables Firebase manquantes.
+
+## Vérifications
+
+```powershell
+npm run build
+npm run test:unit
+npm run test:e2e
+```
+
+## Android
+
+Le projet Android natif Capacitor est présent dans `android/`. Consultez [ANDROID_BUILD.md](./ANDROID_BUILD.md) pour les prérequis et les étapes de compilation. La configuration Firebase Android (`google-services.json`) reste à ajouter localement.
+
+
+==============================================================================
+FICHIER : FIREBASE_SETUP.md
+==============================================================================
+# Configuration Firebase
+
+La configuration Firebase du code est optionnelle au démarrage. Aucun projet Firebase n’a été créé dans la console et aucune clé n’est incluse dans ce dépôt.
+
+## 1. Créer le projet et l’application Web
+
+1. Dans la [console Firebase](https://console.firebase.google.com/), créez un projet nommé `journal-trading`.
+2. Ajoutez une application Web au projet.
+3. Copiez les valeurs de configuration de l’application Web. Ce sont des paramètres clients; ne copiez jamais de clé privée ou de secret serveur.
+4. Copiez `.env.example` vers `.env` et renseignez `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_STORAGE_BUCKET`, `VITE_FIREBASE_MESSAGING_SENDER_ID` et `VITE_FIREBASE_APP_ID`.
+5. Redémarrez Vite après toute modification de `.env`.
+
+Les variables `VITE_*` sont intégrées au code client. N’y stockez que les paramètres publics de l’application Web Firebase, jamais des identifiants de service ou des secrets.
+
+## 2. Activer l’authentification
+
+1. Dans **Authentication > Sign-in method**, activez **Email/Password**.
+2. Pour Google sur le Web, activez le fournisseur Google, choisissez l’adresse de support et ajoutez les domaines de développement et de production autorisés.
+3. Google dans l’application Android requiert une configuration OAuth native (empreintes SHA-1/SHA-256 et identifiants OAuth). Le bouton actuel signale explicitement que cette configuration n’est pas encore fournie sur natif.
+
+## 3. Créer Firestore
+
+1. Dans **Firestore Database**, créez une base en mode production.
+2. Choisissez soigneusement une région proche des utilisateurs; la région ne pourra pas être modifiée après création.
+3. Les profils sont stockés sous `users/{uid}`. Les transactions et notifications sont dans les sous-collections `trades` et `notifications`.
+4. Le client crée un profil avec un capital initial de zéro et la devise `USD`; l’utilisateur pourra modifier ces valeurs ensuite.
+
+## 4. Publier règles et index
+
+Installez Firebase CLI si nécessaire, connectez-vous et associez le projet Firebase créé :
+
+```powershell
+firebase login
+firebase use --add
+firebase deploy --only firestore:rules,firestore:indexes
+```
+
+Les règles de [firestore.rules](./firestore.rules) limitent chaque utilisateur à ses propres documents et valident les champs principaux. Ne remplacez pas ces règles par une autorisation globale. Utilisez l’émulateur Firebase ou un projet de test avant toute mise en production.
+
+## 5. Tester
+
+```powershell
+npm run dev
+```
+
+Testez la création de compte, la connexion, la déconnexion et la demande de réinitialisation. Si la configuration n’est pas renseignée, l’écran affiche les noms des variables manquantes et l’application ne tente pas d’initialiser Firebase.
+
+Pour les notifications push, configurez également l’application Android avec Firebase Cloud Messaging et un mécanisme serveur sécurisé pour l’envoi. Ne placez jamais une clé de compte de service dans l’application.
+
+
+==============================================================================
+FICHIER : CLOUDINARY_SETUP.md
+==============================================================================
+# Configuration Cloudinary
+
+Le téléversement utilise l’API officielle Cloudinary avec un unsigned upload preset. Aucun compte n’a été créé et aucune clé n’est incluse dans ce dépôt.
+
+## Préparation
+
+1. Créez un compte sur [Cloudinary](https://cloudinary.com/).
+2. Dans les paramètres d’upload, créez un preset **Unsigned** dédié à Journal Trading.
+3. Limitez le preset au dossier nécessaire et configurez-y les restrictions d’upload recommandées par Cloudinary.
+4. Copiez les valeurs dans `.env` :
+
+```dotenv
+VITE_CLOUDINARY_CLOUD_NAME=
+VITE_CLOUDINARY_UPLOAD_PRESET=
+```
+
+Le code accepte les fichiers JPEG, PNG et WEBP jusqu’à 5 Mo et ne retourne que l’URL `https` sécurisée. Ces vérifications côté client améliorent l’expérience, mais les restrictions du preset Cloudinary restent nécessaires côté service.
+
+## Test et sécurité
+
+Après configuration, redémarrez Vite et appelez `uploadTradeImage(file)` depuis le futur formulaire de transaction. La suppression d’images n’est pas exposée par le client : elle nécessite une signature calculée côté serveur ou un autre mécanisme privilégié.
+
+Ne mettez jamais l’API Secret Cloudinary dans une variable `VITE_*` ou dans l’application mobile.
+
+
+==============================================================================
+FICHIER : ANDROID_BUILD.md
+==============================================================================
+# Compilation Android
+
+Le dépôt contient la configuration Capacitor, mais aucun projet Android généré ni fichier `google-services.json`.
+
+## Prérequis
+
+- Node.js et npm compatibles avec Vite 8 et Capacitor 8
+- Android Studio et le SDK Android installés
+- JDK pris en charge par la version d’Android Gradle Plugin utilisée par Capacitor
+- Configuration Firebase et Cloudinary si les fonctions correspondantes doivent être testées
+
+## Générer et synchroniser le projet natif
+
+À exécuter une première fois à la racine :
+
+```powershell
+npm ci
+npm run build
+npm run android:add
+npm run cap:sync
+npm run android:open
+```
+
+Les modifications du code Web doivent être suivies de `npm run build` puis `npm run cap:sync`. Générez l’APK de débogage depuis Android Studio ou utilisez sa tâche Gradle `assembleDebug`.
+
+## Notifications Firebase
+
+Pour les notifications push, ajoutez le fichier `google-services.json` obtenu depuis la console Firebase dans le projet Android généré, configurez l’application Android et testez sur un appareil. Le dépôt ne contient pas ce fichier. Le plugin FCM fournit un token et reçoit les messages; l’envoi doit passer par un environnement serveur de confiance, jamais par une clé secrète embarquée.
+
+Les notifications locales et push ne sont pas testables dans le navigateur. Vérifiez les permissions et comportements sur un appareil Android réel.
+
