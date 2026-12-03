@@ -11,3 +11,4 @@ const router = createRouter({
 router.beforeEach(authenticationGuard);
 
 export default router;
+

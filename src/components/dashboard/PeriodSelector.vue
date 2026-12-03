@@ -6,6 +6,7 @@
         :key="option.value"
         type="button"
         role="tab"
+        :aria-label="option.accessibleLabel"
         :aria-selected="modelValue === option.value"
         class="period-chip"
         :class="{ active: modelValue === option.value }"
@@ -49,13 +50,13 @@ const emit = defineEmits<{
   'update:customRange': [value: CustomDateRange];
 }>();
 
-const options: { value: DashboardPeriod; label: string }[] = [
-  { value: 'today', label: "Aujourd'hui" },
-  { value: 'week', label: 'Cette semaine' },
-  { value: 'month', label: 'Ce mois' },
-  { value: 'year', label: 'Cette année' },
-  { value: 'all', label: 'Toute la période' },
-  { value: 'custom', label: 'Personnalisée' },
+const options: { value: DashboardPeriod; label: string; accessibleLabel: string }[] = [
+  { value: 'today', label: '1J', accessibleLabel: "Aujourd'hui" },
+  { value: 'week', label: '7J', accessibleLabel: 'Cette semaine' },
+  { value: 'month', label: '1M', accessibleLabel: 'Ce mois' },
+  { value: 'year', label: '1A', accessibleLabel: 'Cette année' },
+  { value: 'all', label: 'Tout', accessibleLabel: 'Toute la période' },
+  { value: 'custom', label: 'Perso', accessibleLabel: 'Période personnalisée' },
 ];
 
 function selectPeriod(period: DashboardPeriod) {
@@ -74,38 +75,41 @@ function updateDate(field: keyof CustomDateRange, value: string) {
 .period-selector {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
 }
 
 .period-chips {
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  padding-bottom: 4px;
-  scrollbar-width: none;
-}
-
-.period-chips::-webkit-scrollbar {
-  display: none;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 5px;
 }
 
 .period-chip {
-  flex: 0 0 auto;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  color: #94a3b8;
-  border-radius: 999px;
-  padding: 7px 14px;
-  font-size: 0.82rem;
+  min-width: 0;
+  min-height: 40px;
+  padding: 6px 3px;
+  border: 1px solid var(--jt-border);
+  border-radius: var(--jt-radius-md);
+  background: var(--jt-surface);
+  color: var(--jt-text-secondary);
+  font-size: 0.76rem;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease;
 }
 
 .period-chip.active {
-  background: #d4ff5a;
-  border-color: #d4ff5a;
-  color: #0b1120;
+  background: var(--jt-accent-soft);
+  border-color: var(--jt-accent);
+  color: var(--jt-accent);
+}
+
+.period-chip:focus-visible {
+  outline: 2px solid var(--jt-accent);
+  outline-offset: 2px;
 }
 
 .custom-range {
@@ -119,15 +123,26 @@ function updateDate(field: keyof CustomDateRange, value: string) {
   flex-direction: column;
   gap: 4px;
   font-size: 0.78rem;
-  color: #94a3b8;
+  color: var(--jt-text-secondary);
 }
 
 .date-field input {
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 10px;
-  color: #f8fafc;
+  min-height: 42px;
+  background: var(--jt-surface);
+  border: 1px solid var(--jt-border);
+  border-radius: var(--jt-radius-md);
+  color: var(--jt-text-primary);
   padding: 8px 10px;
   font-size: 0.85rem;
+}
+
+@media (max-width: 340px) {
+  .period-chips {
+    gap: 3px;
+  }
+
+  .period-chip {
+    font-size: 0.7rem;
+  }
 }
 </style>

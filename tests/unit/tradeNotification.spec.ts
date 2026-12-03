@@ -1,7 +1,7 @@
 import { Timestamp } from 'firebase/firestore';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
-import { createTrade } from '@/services/trades/tradeService';
+import { createTrade, updateTrade } from '@/services/trades/tradeService';
 import type { TradeInput } from '@/types/trades/trade.types';
 
 const mocks = vi.hoisted(() => {
@@ -12,6 +12,7 @@ const mocks = vi.hoisted(() => {
     collection: vi.fn((_firestore: unknown, ...parts: unknown[]) => parts.join('/')),
     doc: vi.fn((_reference: unknown) => ({ id: `generated-${documentId++}` })),
     serverTimestamp: vi.fn(() => 'SERVER_TIMESTAMP'),
+    updateDoc: vi.fn(),
     writeBatch: vi.fn(),
   };
 });
@@ -23,6 +24,7 @@ vi.mock('firebase/firestore', async (importOriginal) => {
     collection: mocks.collection,
     doc: mocks.doc,
     serverTimestamp: mocks.serverTimestamp,
+    updateDoc: mocks.updateDoc,
     writeBatch: mocks.writeBatch,
   };
 });
@@ -30,7 +32,7 @@ vi.mock('firebase/firestore', async (importOriginal) => {
 vi.mock('@/infrastructure/firebase/firestore', () => ({ db: {} }));
 
 const trade: TradeInput = {
-  symbol: 'eurusd',
+  symbol: ' nas 100 ',
   type: 'BUY',
   entryPrice: 1.1,
   exitPrice: null,
@@ -54,6 +56,7 @@ describe('trade notifications', () => {
       commit: mocks.batchCommit,
     });
     mocks.batchCommit.mockResolvedValue(undefined);
+    mocks.updateDoc.mockResolvedValue(undefined);
   });
 
   test('writes the trade and its real activity notification in one Firestore batch', async () => {
@@ -62,16 +65,22 @@ describe('trade notifications', () => {
     expect(mocks.batchSet).toHaveBeenCalledTimes(2);
     expect(mocks.batchSet.mock.calls[0]?.[0]).toMatchObject({ id: 'generated-0' });
     expect(mocks.batchSet.mock.calls[0]?.[1]).toMatchObject({
-      symbol: 'EURUSD',
+      symbol: 'NAS100',
       profit: 0,
     });
     expect(mocks.batchSet.mock.calls[1]?.[0]).toMatchObject({ id: 'generated-1' });
     expect(mocks.batchSet.mock.calls[1]?.[1]).toMatchObject({
       title: 'Trade enregistré',
-      message: 'EURUSD a été ajouté à votre journal.',
+      message: 'NAS100 a été ajouté à votre journal.',
       type: 'trade',
       read: false,
     });
     expect(mocks.batchCommit).toHaveBeenCalledOnce();
+  });
+
+  test('normalizes custom symbols when updating a trade', async () => {
+    await updateTrade('user-1', 'trade-1', { ...trade, symbol: ' eth usd ' });
+
+    expect(mocks.updateDoc.mock.calls[0]?.[1]).toMatchObject({ symbol: 'ETHUSD' });
   });
 });

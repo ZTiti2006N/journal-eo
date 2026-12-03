@@ -23,9 +23,11 @@
 
           <div class="trade-right">
             <span class="profit" :class="profitClass(trade)">
-              {{ formatSignedMoney(trade.profit) }}
+              {{ trade.result === 'OPEN' ? '—' : formatSignedMoney(trade.profit) }}
             </span>
-            <span class="result-label">{{ resultLabel(trade.result) }}</span>
+            <span class="result-label" :class="`result-${trade.result.toLowerCase()}`">
+              {{ resultLabel(trade.result) }}
+            </span>
           </div>
         </button>
       </li>
@@ -111,31 +113,31 @@ function resultLabel(result: TradeResult): string {
 
 <style scoped>
 .recent-card {
-  background: rgba(15, 23, 42, 0.85);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 16px;
-  padding: 16px;
+  padding: 18px;
+  border: 1px solid var(--jt-border);
+  border-radius: var(--jt-radius-xl);
+  background: var(--jt-surface);
 }
 
 .recent-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 12px;
+  margin-bottom: 14px;
 }
 
 .recent-header h2 {
   margin: 0;
-  font-size: 1rem;
-  font-weight: 700;
-  color: #f8fafc;
+  color: var(--jt-text-primary);
+  font-size: 0.98rem;
+  font-weight: 680;
 }
 
 .empty-state {
   text-align: center;
-  padding: 20px 8px;
-  color: #94a3b8;
-  font-size: 0.88rem;
+  padding: 22px 8px;
+  color: var(--jt-text-secondary);
+  font-size: 0.84rem;
 }
 
 .trade-list {
@@ -144,15 +146,17 @@ function resultLabel(result: TradeResult): string {
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 7px;
 }
 
 .trade-row {
   width: 100%;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  border-radius: 12px;
-  padding: 12px;
+  min-height: 66px;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--jt-border);
+  border-radius: 0;
+  padding: 10px 2px;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -160,67 +164,98 @@ function resultLabel(result: TradeResult): string {
   cursor: pointer;
 }
 
+.trade-list li:last-child .trade-row {
+  border-bottom: 0;
+}
+
+.trade-row:focus-visible {
+  outline: 2px solid var(--jt-accent);
+  outline-offset: 2px;
+  border-radius: var(--jt-radius-sm);
+}
+
 .trade-title {
   display: flex;
   align-items: center;
   gap: 8px;
+  flex-wrap: wrap;
 }
 
 .symbol {
   font-weight: 700;
-  color: #f8fafc;
-  font-size: 0.95rem;
+  color: var(--jt-text-primary);
+  font-size: 0.9rem;
 }
 
 .direction-badge {
   font-size: 0.7rem;
   font-weight: 700;
-  padding: 2px 7px;
+  padding: 3px 7px;
   border-radius: 999px;
 }
 
 .direction-badge.buy {
-  background: rgba(34, 197, 94, 0.16);
-  color: #22c55e;
+  background: var(--jt-profit-soft);
+  color: var(--jt-profit);
 }
 
 .direction-badge.sell {
-  background: rgba(239, 68, 68, 0.16);
-  color: #ef4444;
+  background: var(--jt-loss-soft);
+  color: var(--jt-loss);
 }
 
 .trade-meta {
-  margin: 4px 0 0;
-  font-size: 0.78rem;
-  color: #94a3b8;
+  margin: 5px 0 0;
+  font-size: 0.73rem;
+  color: var(--jt-text-muted);
 }
 
 .trade-right {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 3px;
+  gap: 4px;
+  margin-left: 8px;
 }
 
 .profit {
   font-weight: 700;
-  font-size: 0.95rem;
+  font-size: 0.84rem;
+  white-space: nowrap;
 }
 
 .profit.positive {
-  color: #22c55e;
+  color: var(--jt-profit);
 }
 
 .profit.negative {
-  color: #ef4444;
+  color: var(--jt-loss);
 }
 
 .profit.neutral {
-  color: #94a3b8;
+  color: var(--jt-text-secondary);
 }
 
 .result-label {
-  font-size: 0.75rem;
-  color: #94a3b8;
+  font-size: 0.68rem;
+  color: var(--jt-text-muted);
+}
+
+.result-win {
+  color: var(--jt-profit);
+}
+
+.result-loss {
+  color: var(--jt-loss);
+}
+
+@media (min-width: 700px) {
+  .recent-card {
+    padding: 22px;
+  }
+
+  .trade-row {
+    min-height: 70px;
+  }
 }
 </style>

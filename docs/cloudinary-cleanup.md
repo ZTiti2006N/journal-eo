@@ -14,3 +14,9 @@ supported. Images are never stored as binary data in Firestore.
 This version supports upload and removal of image references from a trade.
 Removing a reference or deleting a trade does not delete the remote Cloudinary
 asset. Secure remote deletion requires a backend and is not enabled.
+
+The user profile stores the current photo in `photoURL` and `photoPublicId`.
+When a profile photo is replaced, its prior Cloudinary reference is retained in
+`photoCleanupPending` for a future secure cleanup backend. The old remote image
+is not deleted by the app. Account deletion remains disabled until a trusted
+backend can clean up Cloudinary assets before removing the user data.

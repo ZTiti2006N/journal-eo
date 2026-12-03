@@ -1,13 +1,10 @@
 <template>
   <ion-page>
-    <ion-header>
-      <ion-toolbar>
-        <ion-buttons slot="start">
-          <ion-back-button default-href="/trades" />
-        </ion-buttons>
-        <ion-title>Nouvelle transaction</ion-title>
-      </ion-toolbar>
-    </ion-header>
+    <AppHeader title="Nouvelle transaction">
+      <template #start>
+        <ion-back-button default-href="/trades" />
+      </template>
+    </AppHeader>
 
     <ion-content class="ion-padding page-content">
       <div class="page-container">
@@ -20,9 +17,10 @@
 
 <script setup lang="ts">
 import { ref } from 'vue';
-import { IonBackButton, IonButtons, IonContent, IonHeader, IonPage, IonTitle, IonToolbar } from '@ionic/vue';
+import { IonBackButton, IonContent, IonPage } from '@ionic/vue';
 import { useRouter } from 'vue-router';
 
+import AppHeader from '@/components/shared/AppHeader.vue';
 import TradeForm from '@/components/trades/TradeForm.vue';
 import { useAuth } from '@/composables/auth/useAuth';
 import { createTrade } from '@/services/trades/tradeService';

@@ -2,8 +2,19 @@ import { computed, ref } from 'vue';
 import type { ComputedRef, Ref } from 'vue';
 
 import { useAuth } from '@/composables/auth/useAuth';
-import { computeDashboardMetrics, fetchUserDashboardData } from '@/services/dashboard/dashboardService';
-import type { CustomDateRange, DashboardMetrics, DashboardPeriod, DashboardTrade } from '@/types/dashboard/dashboard.types';
+import {
+  computeDashboardMetrics,
+  fetchUserDashboardData,
+  filterTradesByPeriod,
+} from '@/services/dashboard/dashboardService';
+import { computeTradeStatistics } from '@/services/statistics/statisticsService';
+import type {
+  CustomDateRange,
+  DashboardMetrics,
+  DashboardPeriod,
+  DashboardTrade,
+} from '@/types/dashboard/dashboard.types';
+import type { TradeStatistics } from '@/types/statistics.types';
 
 export interface UseDashboardReturn {
   period: Ref<DashboardPeriod>;
@@ -13,6 +24,7 @@ export interface UseDashboardReturn {
   loaded: Ref<boolean>;
   hasTrades: ComputedRef<boolean>;
   metrics: ComputedRef<DashboardMetrics>;
+  periodStatistics: ComputedRef<TradeStatistics>;
   loadDashboard: () => Promise<void>;
   setPeriod: (newPeriod: DashboardPeriod) => void;
   setCustomRange: (range: CustomDateRange) => void;
@@ -31,12 +43,14 @@ export function useDashboard(): UseDashboardReturn {
   const loaded = ref(false);
 
   const metrics = computed(() =>
-    computeDashboardMetrics(
+    computeDashboardMetrics(initialCapital.value, currency.value, allTrades.value, period.value, customRange.value),
+  );
+
+  const periodStatistics = computed(() =>
+    computeTradeStatistics(
       initialCapital.value,
       currency.value,
-      allTrades.value,
-      period.value,
-      customRange.value,
+      filterTradesByPeriod(allTrades.value, period.value, customRange.value),
     ),
   );
 
@@ -94,6 +108,7 @@ export function useDashboard(): UseDashboardReturn {
     loaded,
     hasTrades,
     metrics,
+    periodStatistics,
     loadDashboard,
     setPeriod,
     setCustomRange,

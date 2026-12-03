@@ -26,18 +26,20 @@ const mockSignOut = vi.fn();
 const mockSendPasswordResetEmail = vi.fn();
 const mockSetPersistence = vi.fn();
 const mockOnAuthStateChanged = vi.fn();
+const mockCurrentUser = vi.hoisted(() => ({ value: null as { uid: string } | null }));
 const mockSetDoc = vi.fn();
 const mockGetDoc = vi.fn();
 const mockDoc = vi.fn((_db, collection: string, id: string) => ({ path: `${collection}/${id}` }));
 const mockServerTimestamp = vi.fn(() => 'SERVER_TIMESTAMP');
 const mockIsNativePlatform = vi.fn(() => false);
+const mockGetPlatform = vi.fn(() => 'web');
 const mockDeletePushDeviceToken = vi.fn();
 const mockStopPushNotificationListeners = vi.fn();
 const mockUnregisterPushNotifications = vi.fn();
 
 vi.mock('@/infrastructure/firebase/firebase', () => ({
   firebaseApp: { name: '[DEFAULT]' },
-  auth: { currentUser: null },
+  auth: { get currentUser() { return mockCurrentUser.value; } },
 }));
 
 vi.mock('@/infrastructure/firebase/firestore', () => ({
@@ -61,6 +63,7 @@ vi.mock('@/infrastructure/notifications/pushNotificationService', () => ({
 vi.mock('@capacitor/core', () => ({
   Capacitor: {
     isNativePlatform: () => mockIsNativePlatform(),
+    getPlatform: () => mockGetPlatform(),
   },
 }));
 
@@ -108,6 +111,8 @@ describe('Auth module', () => {
     vi.clearAllMocks();
     mockSetPersistence.mockResolvedValue(undefined);
     mockIsNativePlatform.mockReturnValue(false);
+    mockGetPlatform.mockReturnValue('web');
+    mockCurrentUser.value = null;
     mockGetDoc.mockResolvedValue({ exists: () => true, data: () => ({}) });
     useAuth().setUser(null);
   });
@@ -207,6 +212,18 @@ describe('Auth module', () => {
     await logout();
 
     expect(mockSendPasswordResetEmail).toHaveBeenCalledWith(expect.anything(), 'trader@example.com');
+    expect(mockSignOut).toHaveBeenCalled();
+  });
+
+  test('logout still signs out when Android push cleanup fails', async () => {
+    mockCurrentUser.value = { uid: 'user-1' };
+    mockGetPlatform.mockReturnValue('android');
+    mockDeletePushDeviceToken.mockRejectedValue(new Error('network unavailable'));
+    mockSignOut.mockResolvedValue(undefined);
+
+    await logout();
+
+    expect(mockUnregisterPushNotifications).toHaveBeenCalled();
     expect(mockSignOut).toHaveBeenCalled();
   });
 

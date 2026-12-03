@@ -100,6 +100,18 @@ export function computeDashboardMetrics(
   customRange?: CustomDateRange,
   referenceDate: Date = new Date(),
 ): DashboardMetrics {
+  if (!Number.isFinite(initialCapital)) {
+    throw new Error('dashboard/invalid-initial-capital');
+  }
+  for (const trade of allTrades) {
+    if (!['WIN', 'LOSS', 'BREAK_EVEN', 'OPEN'].includes(trade.result)) {
+      throw new Error(`dashboard/invalid-trade-result:${trade.id}`);
+    }
+    if (trade.result !== 'OPEN' && !Number.isFinite(trade.profit)) {
+      throw new Error(`dashboard/invalid-trade-profit:${trade.id}`);
+    }
+  }
+
   const allClosedTrades = allTrades.filter((trade) => trade.result !== 'OPEN');
   const allTimeNetProfit = allClosedTrades.reduce((sum, trade) => sum + trade.profit, 0);
   const currentCapital = initialCapital + allTimeNetProfit;
@@ -122,17 +134,18 @@ export function computeDashboardMetrics(
       totalLoss += Math.abs(trade.profit);
     }
 
-    if (trade.result === 'WIN') {
+    if (trade.profit > 0) {
       winningTradesCount += 1;
-    } else if (trade.result === 'LOSS') {
+    } else if (trade.profit < 0) {
       losingTradesCount += 1;
-    } else if (trade.result === 'BREAK_EVEN') {
+    } else {
       breakEvenTradesCount += 1;
     }
   }
 
   const closedTradesCount = closedTrades.length;
-  const winRate = closedTradesCount > 0 ? (winningTradesCount / closedTradesCount) * 100 : 0;
+  const decisiveTradesCount = winningTradesCount + losingTradesCount;
+  const winRate = decisiveTradesCount > 0 ? (winningTradesCount / decisiveTradesCount) * 100 : 0;
 
   const chronologicalClosed = [...closedTrades].sort((a, b) => {
     const dateA = (toDate(a.closedAt) ?? toDate(a.openedAt))?.getTime() ?? 0;
@@ -180,6 +193,7 @@ export function computeDashboardMetrics(
     netProfit,
     winRate,
     closedTradesCount,
+    decisiveTradesCount,
     winningTradesCount,
     losingTradesCount,
     breakEvenTradesCount,

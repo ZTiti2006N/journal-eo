@@ -15,8 +15,9 @@
     "eslint": "eslint --max-warnings 0",
     "prettier": "prettier \"**/*.{ts,vue}\"",
     "typecheck:e2e": "tsc -p tsconfig.e2e.json",
+    "test:rules": "vitest run --environment node tests/unit/firestoreRules.emulator.spec.ts",
     "test": "npm run test:unit && npm run test:e2e",
-    "test:unit": "vitest run",
+    "test:unit": "vitest run --exclude tests/unit/firestoreRules.emulator.spec.ts",
     "test:unit:watch": "vitest",
     "test:e2e": "playwright test"
   },
@@ -37,6 +38,7 @@
   "devDependencies": {
     "@capacitor/cli": "^8.6.3",
     "@eslint/js": "^10.0.1",
+    "@firebase/rules-unit-testing": "^6.0.0",
     "@ionic/eslint-config": "^0.5.0",
     "@ionic/prettier-config": "^4.0.0",
     "@playwright/test": "^1.64.1",

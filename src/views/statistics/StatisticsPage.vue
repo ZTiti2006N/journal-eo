@@ -1,14 +1,11 @@
 <template>
   <ion-page>
-    <ion-header>
-      <ion-toolbar>
-        <ion-title>Statistiques</ion-title>
-        <ion-buttons slot="end">
-          <ion-button :disabled="loading" @click="loadStatistics">Actualiser</ion-button>
-          <ion-button router-link="/trades/new">+ Trade</ion-button>
-        </ion-buttons>
-      </ion-toolbar>
-    </ion-header>
+    <AppHeader title="Statistiques">
+      <template #actions>
+        <ion-button :disabled="loading" @click="loadStatistics">Actualiser</ion-button>
+        <ion-button router-link="/trades/new">+ Trade</ion-button>
+      </template>
+    </AppHeader>
 
     <ion-content class="ion-padding statistics-content">
       <main class="statistics-container">
@@ -174,18 +171,9 @@
 
 <script setup lang="ts">
 import { ref } from 'vue';
-import {
-  IonButton,
-  IonButtons,
-  IonContent,
-  IonHeader,
-  IonPage,
-  IonSpinner,
-  IonTitle,
-  IonToolbar,
-  onIonViewWillEnter,
-} from '@ionic/vue';
+import { IonButton, IonContent, IonPage, IonSpinner, onIonViewWillEnter } from '@ionic/vue';
 
+import AppHeader from '@/components/shared/AppHeader.vue';
 import DrawdownChart from '@/components/statistics/DrawdownChart.vue';
 import EquityCurveChart from '@/components/statistics/EquityCurveChart.vue';
 import MonthlyPerformance from '@/components/statistics/MonthlyPerformance.vue';

@@ -2,6 +2,7 @@ import { mount } from '@vue/test-utils';
 import { Timestamp } from 'firebase/firestore';
 import { describe, expect, test, vi } from 'vitest';
 
+import SymbolSelector from '@/components/trades/SymbolSelector.vue';
 import TradeForm from '@/components/trades/TradeForm.vue';
 import TradeTypeSelector from '@/components/trades/TradeTypeSelector.vue';
 import { estimateTradeProfit } from '@/services/trades/tradeService';
@@ -59,7 +60,7 @@ describe('Trades module', () => {
     await wrapper.find('form').trigger('submit');
     expect(wrapper.text()).toContain('Veuillez saisir un symbole');
 
-    await wrapper.find('input[placeholder*="XAUUSD"]').setValue('xauusd');
+    await wrapper.findComponent(SymbolSelector).vm.$emit('update:modelValue', 'xauusd');
     const numberInputs = wrapper.findAll('input[type="number"]');
     await numberInputs[0].setValue('2650');
     await numberInputs[1].setValue('0.1');
@@ -81,7 +82,7 @@ describe('Trades module', () => {
     const timestamp = Timestamp.fromDate(new Date('2026-01-01T10:00:00'));
     const trade: TradeRecord = {
       id: 'trade-1',
-      symbol: 'EURUSD',
+      symbol: 'CUSTOMFX',
       type: 'BUY',
       entryPrice: 1.1,
       exitPrice: null,
@@ -104,6 +105,7 @@ describe('Trades module', () => {
     await wrapper.find('form').trigger('submit');
 
     expect(wrapper.emitted('submit')?.[0]?.[0]).toMatchObject({
+      symbol: 'CUSTOMFX',
       imageUrls: trade.imageUrls,
       imagePublicIds: trade.imagePublicIds,
     });

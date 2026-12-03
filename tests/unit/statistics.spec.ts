@@ -69,7 +69,7 @@ describe('trade statistics', () => {
     ]);
   });
 
-  test('returns undefined ratios for empty or loss-free results and groups actual outcomes', () => {
+  test('uses profit signs for legacy outcomes and returns undefined ratios without losses', () => {
     const result = computeTradeStatistics(0, 'USD', [
       makeTrade('winner', 'WIN', 80, '2026-03-01T10:00:00'),
       makeTrade('winner-2', 'WIN', 20, '2026-03-02T10:00:00', { symbol: 'XAUUSD', strategy: '' }),
@@ -80,9 +80,9 @@ describe('trade statistics', () => {
     expect(result.metrics.profitFactor).toBeNull();
     expect(result.metrics.averageRiskReward).toBeNull();
     expect(result.metrics.winRate).toBe(100);
-    expect(result.metrics.wins).toBe(2);
-    expect(result.metrics.breakEvens).toBe(1);
-    expect(result.metrics.averageWin).toBe(50);
+    expect(result.metrics.wins).toBe(3);
+    expect(result.metrics.breakEvens).toBe(0);
+    expect(result.metrics.averageWin).toBeCloseTo(110 / 3);
     expect(result.strategyPerformance.find((group) => group.name === 'Sans stratégie')?.tradeCount).toBe(1);
     expect(result.symbolPerformance.find((group) => group.name === 'XAUUSD')?.netProfit).toBe(20);
     expect(empty.metrics.winRate).toBeNull();

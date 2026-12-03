@@ -1,10 +1,10 @@
 <template>
   <form class="trade-form" novalidate @submit.prevent="handleSubmit">
     <div class="form-section">
-      <label class="field">
+      <div class="field">
         <span>Symbole *</span>
-        <input v-model="symbol" type="text" placeholder="Ex : XAUUSD, EURUSD, BTCUSD" required />
-      </label>
+        <SymbolSelector v-model="symbol" :disabled="props.loading" />
+      </div>
 
       <div class="field">
         <span>Direction *</span>
@@ -114,9 +114,12 @@ import { Timestamp } from 'firebase/firestore';
 import { computed, ref, watch } from 'vue';
 
 import TradeImageUploader from '@/components/trades/TradeImageUploader.vue';
+import SymbolSelector from '@/components/trades/SymbolSelector.vue';
 import TradeTypeSelector from '@/components/trades/TradeTypeSelector.vue';
 import { estimateTradeProfit, getSymbolContractSpec, getTradeImages } from '@/services/trades/tradeService';
+import { isValidTradeOutcomeProfit } from '@/services/trades/tradeValidation';
 import type { TradeDirection, TradeImage, TradeInput, TradeRecord, TradeResult } from '@/types/trades/trade.types';
+import { normalizeTradeSymbol } from '@/utils/tradeSymbol';
 
 const props = withDefaults(
   defineProps<{
@@ -217,11 +220,17 @@ function setUploadState(state: { uploading: boolean; failed: number }): void {
 }
 
 const canEstimate = computed(() => {
+  const parsedEntry = Number(entryPrice.value);
+  const parsedExit = Number(exitPrice.value);
+  const parsedLot = Number(lotSize.value);
   return (
     Boolean(getSymbolContractSpec(symbol.value)) &&
-    Number(entryPrice.value) > 0 &&
-    Number(exitPrice.value) > 0 &&
-    Number(lotSize.value) > 0
+    Number.isFinite(parsedEntry) &&
+    parsedEntry > 0 &&
+    Number.isFinite(parsedExit) &&
+    parsedExit > 0 &&
+    Number.isFinite(parsedLot) &&
+    parsedLot > 0
   );
 });
 
@@ -244,7 +253,7 @@ function parseOptionalPositive(value: string, label: string): number | null {
     return null;
   }
   const parsed = Number(trimmed);
-  if (Number.isNaN(parsed) || parsed <= 0) {
+  if (!Number.isFinite(parsed) || parsed <= 0) {
     throw new Error(`${label} doit être un nombre positif.`);
   }
   return parsed;
@@ -262,20 +271,20 @@ function handleSubmit() {
     return;
   }
 
-  const cleanSymbol = symbol.value.trim().toUpperCase();
+  const cleanSymbol = normalizeTradeSymbol(symbol.value);
   if (!cleanSymbol) {
     formError.value = 'Veuillez saisir un symbole (ex : XAUUSD).';
     return;
   }
 
   const parsedEntry = Number(entryPrice.value);
-  if (Number.isNaN(parsedEntry) || parsedEntry <= 0) {
+  if (!Number.isFinite(parsedEntry) || parsedEntry <= 0) {
     formError.value = "Le prix d'entrée doit être supérieur à 0.";
     return;
   }
 
   const parsedLot = Number(lotSize.value);
-  if (Number.isNaN(parsedLot) || parsedLot <= 0) {
+  if (!Number.isFinite(parsedLot) || parsedLot <= 0) {
     formError.value = 'La taille de position (lots) doit être supérieure à 0.';
     return;
   }
@@ -295,8 +304,8 @@ function handleSubmit() {
   let parsedProfit = 0;
   if (result.value !== 'OPEN') {
     parsedProfit = Number(profit.value);
-    if (Number.isNaN(parsedProfit)) {
-      formError.value = 'Veuillez saisir un montant de profit ou perte valide.';
+    if (!isValidTradeOutcomeProfit(result.value, parsedProfit)) {
+      formError.value = 'Le profit doit être positif pour un gain, négatif pour une perte et nul pour un break-even.';
       return;
     }
   }

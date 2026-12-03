@@ -1,12 +1,47 @@
 ion-card {
-  --background: #151f32;
-  --color: #f8fafc;
-  border: 1px solid rgba(148, 163, 184, 0.14);
-  border-radius: 18px;
+  --background: var(--jt-surface);
+  --color: var(--jt-text-primary);
+  border: 1px solid var(--jt-border);
+  border-radius: var(--jt-radius-lg);
   box-shadow: none;
 }
 
 ion-toolbar {
-  --background: #0b1120;
-  --color: #f8fafc;
+  --background: var(--jt-background);
+  --color: var(--jt-text-primary);
+  --border-color: var(--jt-border);
+}
+
+ion-button::part(native) {
+  border-radius: var(--jt-radius-md);
+}
+
+ion-tab-bar.app-bottom-nav {
+  --background: var(--jt-surface);
+  --border: 1px solid var(--jt-border);
+  min-height: 68px;
+  padding: 4px 6px env(safe-area-inset-bottom, 0px);
+}
+
+ion-tab-button.app-tab {
+  --color: var(--jt-text-muted);
+  --color-selected: var(--jt-accent);
+  min-width: 0;
+  min-height: 56px;
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+ion-tab-button.app-tab ion-icon {
+  font-size: 21px;
+}
+
+ion-tab-button.app-tab ion-label {
+  margin-top: 3px;
+}
+
+ion-button:focus-visible::part(native),
+ion-tab-button:focus-visible::part(native) {
+  outline: 2px solid var(--jt-accent);
+  outline-offset: 2px;
 }
