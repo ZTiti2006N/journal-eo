@@ -97,6 +97,10 @@ export function useAuth(): AuthState {
         ready.value = true;
         return authenticatedUser;
       } catch (error) {
+        console.error(
+          'Google login error:',
+          error instanceof Error ? `${error.name}: ${error.message}` : JSON.stringify(error),
+        );
         errorMessage.value = getAuthErrorMessage(error);
         throw error;
       } finally {
@@ -112,6 +116,10 @@ export function useAuth(): AuthState {
         ready.value = true;
         return authenticatedUser;
       } catch (error) {
+        console.error(
+          'Google login error:',
+          error instanceof Error ? `${error.name}: ${error.message}` : JSON.stringify(error),
+        );
         errorMessage.value = getAuthErrorMessage(error);
         throw error;
       } finally {
@@ -127,6 +135,10 @@ export function useAuth(): AuthState {
         ready.value = true;
         return createdUser;
       } catch (error) {
+        console.error(
+          'Google login error:',
+          error instanceof Error ? `${error.name}: ${error.message}` : JSON.stringify(error),
+        );
         errorMessage.value = getAuthErrorMessage(error);
         throw error;
       } finally {
@@ -139,6 +151,10 @@ export function useAuth(): AuthState {
       try {
         await resetPassword(email);
       } catch (error) {
+        console.error(
+          'Google login error:',
+          error instanceof Error ? `${error.name}: ${error.message}` : JSON.stringify(error),
+        );
         errorMessage.value = getAuthErrorMessage(error);
         throw error;
       } finally {
@@ -153,6 +169,10 @@ export function useAuth(): AuthState {
         user.value = null;
         ready.value = true;
       } catch (error) {
+        console.error(
+          'Google login error:',
+          error instanceof Error ? `${error.name}: ${error.message}` : JSON.stringify(error),
+        );
         errorMessage.value = getAuthErrorMessage(error);
         throw error;
       } finally {
