@@ -55,9 +55,7 @@
       <div v-if="result !== 'OPEN'" class="field">
         <div class="label-row">
           <span>Profit / Perte ({{ currency }}) *</span>
-          <button v-if="canEstimate" type="button" class="estimate-btn" @click="applyEstimate">
-            Estimer
-          </button>
+          <button v-if="canEstimate" type="button" class="estimate-btn" @click="applyEstimate">Estimer</button>
         </div>
         <input v-model="profit" type="number" step="any" placeholder="Ex : 125.50 ou -45.00" required />
       </div>
@@ -85,16 +83,26 @@
         <textarea v-model="note" rows="3" placeholder="Contexte, émotions, respect du plan..."></textarea>
       </label>
 
+      <TradeImageUploader
+        :images="tradeImages"
+        :reserved-count="externalImageUrls.length"
+        :disabled="props.loading"
+        @uploaded="addUploadedImage"
+        @remove="removeImage"
+        @upload-state="setUploadState"
+      />
+
       <label class="field">
-        <span>URLs d'images (une par ligne)</span>
+        <span>Ajouter des URL d'images externes (une par ligne)</span>
         <textarea v-model="imageUrlsText" rows="2" placeholder="https://..."></textarea>
       </label>
     </div>
 
     <p v-if="formError" class="error-text" role="alert">{{ formError }}</p>
 
-    <ion-button expand="block" type="submit" class="submit-btn" :disabled="loading">
-      <ion-spinner v-if="loading" name="crescent" />
+    <ion-button expand="block" type="submit" class="submit-btn" :disabled="props.loading || uploadingImages">
+      <ion-spinner v-if="props.loading" name="crescent" />
+      <ion-spinner v-else-if="uploadingImages" name="crescent" />
       <span v-else>{{ submitLabel }}</span>
     </ion-button>
   </form>
@@ -105,9 +113,10 @@ import { IonButton, IonSpinner } from '@ionic/vue';
 import { Timestamp } from 'firebase/firestore';
 import { computed, ref, watch } from 'vue';
 
+import TradeImageUploader from '@/components/trades/TradeImageUploader.vue';
 import TradeTypeSelector from '@/components/trades/TradeTypeSelector.vue';
-import { estimateTradeProfit, getSymbolContractSpec } from '@/services/trades/tradeService';
-import type { TradeDirection, TradeInput, TradeRecord, TradeResult } from '@/types/trades/trade.types';
+import { estimateTradeProfit, getSymbolContractSpec, getTradeImages } from '@/services/trades/tradeService';
+import type { TradeDirection, TradeImage, TradeInput, TradeRecord, TradeResult } from '@/types/trades/trade.types';
 
 const props = withDefaults(
   defineProps<{
@@ -155,11 +164,23 @@ const imageUrlsText = ref('');
 const openedAt = ref(toLocalDateTimeInput(null));
 const closedAt = ref(toLocalDateTimeInput(null));
 const formError = ref('');
+const MAX_TRADE_IMAGES = 10;
+const tradeImages = ref<TradeImage[]>([]);
+const imageUploadState = ref({ uploading: false, failed: 0 });
+const uploadingImages = computed(() => imageUploadState.value.uploading);
+const externalImageUrls = computed(() =>
+  imageUrlsText.value
+    .split(/\r?\n/)
+    .map((url) => url.trim())
+    .filter(Boolean),
+);
 
 watch(
   () => props.initialTrade,
   (trade) => {
+    imageUrlsText.value = '';
     if (!trade) {
+      tradeImages.value = [];
       return;
     }
     symbol.value = trade.symbol;
@@ -173,12 +194,27 @@ watch(
     result.value = trade.result;
     strategy.value = trade.strategy;
     note.value = trade.note;
-    imageUrlsText.value = trade.imageUrls.join('\n');
+    tradeImages.value = getTradeImages(trade);
     openedAt.value = toLocalDateTimeInput(trade.openedAt);
     closedAt.value = trade.closedAt ? toLocalDateTimeInput(trade.closedAt) : toLocalDateTimeInput(null);
   },
   { immediate: true },
 );
+
+function addUploadedImage(image: TradeImage): void {
+  tradeImages.value.push(image);
+}
+
+function removeImage(image: TradeImage): void {
+  const index = tradeImages.value.findIndex((entry) => entry.secureUrl === image.secureUrl);
+  if (index >= 0) {
+    tradeImages.value.splice(index, 1);
+  }
+}
+
+function setUploadState(state: { uploading: boolean; failed: number }): void {
+  imageUploadState.value = state;
+}
 
 const canEstimate = computed(() => {
   return (
@@ -216,6 +252,15 @@ function parseOptionalPositive(value: string, label: string): number | null {
 
 function handleSubmit() {
   formError.value = '';
+
+  if (uploadingImages.value) {
+    formError.value = 'Attendez la fin des téléversements avant d’enregistrer le trade.';
+    return;
+  }
+  if (imageUploadState.value.failed > 0) {
+    formError.value = 'Une ou plusieurs images ne sont pas téléversées. Réessayez ou retirez-les avant de continuer.';
+    return;
+  }
 
   const cleanSymbol = symbol.value.trim().toUpperCase();
   if (!cleanSymbol) {
@@ -272,11 +317,32 @@ function handleSubmit() {
     closedTimestamp = Timestamp.fromDate(closedDate);
   }
 
-  const imageUrls = imageUrlsText.value
-    .split('\n')
-    .map((line) => line.trim())
-    .filter((line) => line.length > 0)
-    .slice(0, 10);
+  if (tradeImages.value.length + externalImageUrls.value.length > MAX_TRADE_IMAGES) {
+    formError.value = `Un trade ne peut pas contenir plus de ${MAX_TRADE_IMAGES} images.`;
+    return;
+  }
+  if (
+    externalImageUrls.value.some((url) => {
+      try {
+        return !['http:', 'https:'].includes(new URL(url).protocol);
+      } catch {
+        return true;
+      }
+    })
+  ) {
+    formError.value = 'Chaque URL d’image doit être une adresse HTTP ou HTTPS valide.';
+    return;
+  }
+
+  const images: TradeImage[] = [
+    ...tradeImages.value,
+    ...externalImageUrls.value.map((secureUrl) => ({
+      secureUrl,
+      publicId: null,
+    })),
+  ];
+  const imageUrls = images.map((image) => image.secureUrl);
+  const imagePublicIds = images.map((image) => image.publicId);
 
   emit('submit', {
     symbol: cleanSymbol,
@@ -291,6 +357,7 @@ function handleSubmit() {
     strategy: strategy.value.trim(),
     note: note.value.trim(),
     imageUrls,
+    imagePublicIds,
     openedAt: Timestamp.fromDate(openedDate),
     closedAt: closedTimestamp,
   });
@@ -361,6 +428,16 @@ function handleSubmit() {
   padding: 10px 12px;
   font-size: 0.92rem;
   font-family: inherit;
+}
+
+.field input[type='file'] {
+  padding: 9px;
+}
+
+.field small {
+  color: #64748b;
+  font-size: 0.72rem;
+  line-height: 1.4;
 }
 
 .error-text {

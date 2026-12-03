@@ -3,6 +3,11 @@ import type { DocumentData, QueryDocumentSnapshot, Timestamp } from 'firebase/fi
 export type TradeDirection = 'BUY' | 'SELL';
 export type TradeResult = 'WIN' | 'LOSS' | 'BREAK_EVEN' | 'OPEN';
 
+export interface TradeImage {
+  secureUrl: string;
+  publicId: string | null;
+}
+
 export interface TradeInput {
   symbol: string;
   type: TradeDirection;
@@ -16,6 +21,7 @@ export interface TradeInput {
   strategy: string;
   note: string;
   imageUrls: string[];
+  imagePublicIds?: (string | null)[];
   openedAt: Timestamp;
   closedAt: Timestamp | null;
 }

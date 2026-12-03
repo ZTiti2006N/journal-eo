@@ -59,7 +59,7 @@ describe('trade history query', () => {
   test('combines filters in Firestore and loads one cursor page only', async () => {
     const docs = Array.from({ length: TRADE_HISTORY_PAGE_SIZE + 1 }, (_, index) => ({
       id: `trade-${index}`,
-      data: () => ({ symbol: 'XAUUSD' }),
+      data: () => ({ symbol: 'XAUUSD', imageUrls: [] }),
     }));
     firestoreMocks.getDocs.mockResolvedValue({ docs });
     const cursor = { id: 'previous-page' } as unknown as QueryDocumentSnapshot;
@@ -96,7 +96,7 @@ describe('trade history query', () => {
 
   test('returns a final page without a cursor when there are no more trades', async () => {
     firestoreMocks.getDocs.mockResolvedValue({
-      docs: [{ id: 'trade-1', data: () => ({ symbol: 'EURUSD' }) }],
+      docs: [{ id: 'trade-1', data: () => ({ symbol: 'EURUSD', imageUrls: [] }) }],
     });
 
     const result = await getUserTradesPage('user-1', {
