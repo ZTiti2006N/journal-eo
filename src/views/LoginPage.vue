@@ -1,12 +1,10 @@
 <template>
   <ion-page>
-    <!-- Fond dégradé sombre -->
     <ion-content :fullscreen="true" class="custom-background">
       <div class="login-wrapper">
 
-        <!-- Logo / Titre -->
+        <!-- En-tête -->
         <div class="header">
-          <!-- Logo textuel stylisé -->
           <div class="logo-container">
             <span class="logo-text">Journal</span><span class="logo-accent">-Eo</span>
           </div>
@@ -14,40 +12,53 @@
 
         <!-- Formulaire -->
         <div class="form-container">
-          <!-- Sous-titre avec la couleur du bouton -->
-          <p class="subtitle"> <span class="highlight">Connectez-vous</span> ou créez votre compte </p>
-          <!-- Champ Email -->
-          <div class="input-group" :class="{ 'has-error': emailError }">
-            <ion-input
-              type="email"
-              v-model="email"
-              placeholder="Email"
-              class="custom-input"
-            ></ion-input>
-            <ion-icon :icon="arrowForwardOutline" class="input-icon"></ion-icon>
+
+          <!-- ÉTAPE 1 : Saisie de l'email -->
+          <div v-if="step === 1">
+            <p class="subtitle"> <span class="highlight">Connectez-vous</span> ou créez votre compte </p>
+
+            <div class="input-group" :class="{ 'has-error': emailError }">
+              <ion-input
+                type="email"
+                v-model="email"
+                placeholder="Email"
+                class="custom-input"
+              ></ion-input>
+              <ion-icon :icon="arrowForwardOutline" class="input-icon"></ion-icon>
+            </div>
+
+            <p v-if="emailError" class="error-text">{{ emailError }}</p>
+
+            <ion-button expand="block" class="start-btn" @click="handleStart">
+              Commencer
+              <ion-icon slot="end" :icon="chevronForwardOutline"></ion-icon>
+            </ion-button>
           </div>
 
-          <!-- Message d'erreur -->
-          <p v-if="emailError" class="error-text">{{ emailError }}</p>
+          <!-- ÉTAPE 2 : Saisie du mot de passe -->
+          <div v-if="step === 2">
+            <p class="subtitle">Content de vous revoir ! <br> Entrez votre mot de passe pour <strong>{{ email }}</strong></p>
 
-          <!-- Bouton Commencer -->
-          <ion-button expand="block" class="start-btn" @click="handleStart">
-            Commencer
-            <ion-icon slot="end" :icon="chevronForwardOutline"></ion-icon>
-          </ion-button>
+            <div class="input-group" :class="{ 'has-error': passwordError }">
+              <ion-input
+                type="password"
+                v-model="password"
+                placeholder="Mot de passe"
+                class="custom-input"
+              ></ion-input>
+            </div>
 
-          <!-- Séparateur -->
-          <div class="separator">
-            <span>Ou continuer avec</span>
+            <p v-if="passwordError" class="error-text">{{ passwordError }}</p>
+
+            <ion-button expand="block" class="start-btn" @click="handleLogin">
+              Se connecter
+              <ion-icon slot="end" :icon="logInOutline"></ion-icon>
+            </ion-button>
+
+            <p class="back-link" @click="step = 1">← Changer d'email</p>
           </div>
 
-          <!-- Bouton Google -->
-          <ion-button expand="block" fill="outline" class="google-btn" @click="handleGoogleLogin">
-            <ion-icon slot="start" :icon="logoGoogle" color="white"></ion-icon>
-            Google
-          </ion-button>
         </div>
-
       </div>
     </ion-content>
   </ion-page>
@@ -55,28 +66,63 @@
 
 <script setup lang="ts">
 import { ref } from 'vue';
+import { IonPage, IonContent, IonInput, IonButton, IonIcon } from '@ionic/vue';
+import { arrowForwardOutline, chevronForwardOutline, logInOutline } from 'ionicons/icons';
+import { useRouter } from 'vue-router';
 
-import { IonIcon } from '@ionic/vue'; // Import du composant IonIcon
-import { logoGoogle, arrowForwardOutline, chevronForwardOutline } from 'ionicons/icons';
+// Import Firebase
+import { auth } from '@/firebase';
+import { signInWithEmailAndPassword } from 'firebase/auth';
 
+// Initialisation du routeur
+const router = useRouter();
+
+// Variables d'état
+const step = ref(1); // 1 = Email, 2 = Mot de passe
 const email = ref('');
+const password = ref('');
 const emailError = ref('');
+const passwordError = ref('');
 
+// Étape 1 : Vérifier le format de l'email et passer à l'étape 2
 const handleStart = () => {
   emailError.value = '';
-  if (!email.value || email.value.trim() === '') {
-    emailError.value = "Veuillez remplir l'email.";
+  const cleanEmail = email.value.trim();
+
+  if (!cleanEmail || !cleanEmail.includes('@') || !cleanEmail.includes('.')) {
+    emailError.value = "Veuillez entrer un email valide (ex: test@mail.com).";
     return;
   }
-  if (!email.value.includes('@')) {
-    emailError.value = "Veuillez entrer un email valide.";
-    return;
-  }
-  console.log("Email valide :", email.value);
+
+  email.value = cleanEmail;
+  step.value = 2; // On passe à l'écran du mot de passe
 };
 
-const handleGoogleLogin = () => {
-  console.log("Tentative de connexion avec Google...");
+// Étape 2 : Connexion réelle avec Firebase
+const handleLogin = async () => {
+  passwordError.value = '';
+
+  if (!password.value) {
+    passwordError.value = "Veuillez entrer votre mot de passe.";
+    return;
+  }
+
+  try {
+    // Firebase vérifie les identifiants
+    const userCredential = await signInWithEmailAndPassword(auth, email.value, password.value);
+    console.log("Connexion réussie ! Bienvenue :", userCredential.user.email);
+
+    // Redirection vers la page d'accueil
+    router.push('/home');
+
+  } catch (error: any) {
+    console.error(error);
+    if (error.code === 'auth/wrong-password' || error.code === 'auth/user-not-found' || error.code === 'auth/invalid-credential') {
+      passwordError.value = "Email ou mot de passe incorrect.";
+    } else {
+      passwordError.value = "Erreur de connexion. Réessayez.";
+    }
+  }
 };
 </script>
 
@@ -94,13 +140,11 @@ const handleGoogleLogin = () => {
   padding: 20px;
 }
 
-/* En-tête et Logo */
 .header {
   text-align: center;
   margin-top: 10vh;
 }
 
-/* --- Style du Logo Textuel --- */
 .logo-container {
   display: flex;
   justify-content: center;
@@ -118,22 +162,21 @@ const handleGoogleLogin = () => {
 .logo-accent {
   font-size: 3.5rem;
   font-weight: 900;
-  color: #d4ff5a; /* Le jaune/vert du bouton */
+  color: #d4ff5a;
   letter-spacing: -2px;
 }
 
-/* --- Sous-titre --- */
 .subtitle {
   color: #a0a0a0;
   font-size: 1rem;
   font-weight: 500;
-  margin-bottom: 15px; /* Ajoute un peu d'espace avant le champ email */
-  text-align: center;  /* Centre le texte */
+  margin-bottom: 25px;
+  text-align: center;
 }
 
 .subtitle .highlight {
-  color: #d4ff5a; /* Le jaune/vert vif */
-  font-weight: 700; /* Un peu plus gras pour ressortir */
+  color: #d4ff5a;
+  font-weight: 700;
 }
 
 .form-container {
@@ -188,18 +231,12 @@ const handleGoogleLogin = () => {
   margin-top: 10px;
 }
 
-.separator {
+.back-link {
   text-align: center;
-  margin: 30px 0 20px 0;
-  color: #888;
+  color: #a0a0a0;
+  margin-top: 20px;
   font-size: 0.9rem;
-}
-
-.google-btn {
-  --border-radius: 30px;
-  --border-color: rgba(255, 255, 255, 0.2);
-  --color: white;
-  height: 50px;
-  font-weight: 500;
+  cursor: pointer;
+  text-decoration: underline;
 }
 </style>
