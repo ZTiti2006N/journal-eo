@@ -16,6 +16,11 @@ import {
 import type { Unsubscribe, User } from 'firebase/auth';
 
 import { auth } from '@/infrastructure/firebase/firebase';
+import { deletePushDeviceToken } from '@/infrastructure/notifications/notificationService';
+import {
+  stopPushNotificationListeners,
+  unregisterPushNotifications,
+} from '@/infrastructure/notifications/pushNotificationService';
 import { createUserDocument } from '@/services/auth/userService';
 import type { RegisterInput } from '@/types/auth/auth.types';
 
@@ -86,7 +91,20 @@ export async function loginWithGoogle(): Promise<User> {
 }
 
 export async function logout(): Promise<void> {
-  await signOut(requireAuth());
+  const firebaseAuth = requireAuth();
+  await stopPushNotificationListeners();
+
+  const uid = firebaseAuth.currentUser?.uid;
+  if (uid && Capacitor.getPlatform() === 'android') {
+    await deletePushDeviceToken(uid);
+    try {
+      await unregisterPushNotifications();
+    } catch (error) {
+      console.error('Unable to unregister Android push notifications during logout.', error);
+    }
+  }
+
+  await signOut(firebaseAuth);
 }
 
 export async function resetPassword(email: string): Promise<void> {

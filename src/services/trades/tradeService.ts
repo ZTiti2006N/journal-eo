@@ -1,5 +1,4 @@
 import {
-  addDoc,
   collection,
   deleteDoc,
   doc,
@@ -14,6 +13,7 @@ import {
   Timestamp,
   updateDoc,
   where,
+  writeBatch,
   type QueryConstraint,
   type QueryDocumentSnapshot,
 } from 'firebase/firestore';
@@ -172,7 +172,10 @@ export async function createTrade(uid: string, input: TradeInput): Promise<strin
   const firestore = requireDb();
   const timestamp = serverTimestamp();
   const normalizedProfit = input.result === 'OPEN' ? 0 : input.profit;
-  const docRef = await addDoc(collection(firestore, 'users', uid, 'trades'), {
+  const tradeRef = doc(collection(firestore, 'users', uid, 'trades'));
+  const notificationRef = doc(collection(firestore, 'users', uid, 'notifications'));
+  const batch = writeBatch(firestore);
+  batch.set(tradeRef, {
     ...input,
     symbol: input.symbol.trim().toUpperCase(),
     profit: normalizedProfit,
@@ -180,8 +183,16 @@ export async function createTrade(uid: string, input: TradeInput): Promise<strin
     createdAt: timestamp,
     updatedAt: timestamp,
   });
+  batch.set(notificationRef, {
+    title: 'Trade enregistré',
+    message: `${input.symbol.trim().toUpperCase()} a été ajouté à votre journal.`,
+    type: 'trade',
+    read: false,
+    createdAt: timestamp,
+  });
+  await batch.commit();
 
-  return docRef.id;
+  return tradeRef.id;
 }
 
 export async function updateTrade(uid: string, tradeId: string, input: TradeInput): Promise<void> {
