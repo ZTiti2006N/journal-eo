@@ -73,6 +73,35 @@ service cloud.firestore {
         && data.createdAt is timestamp;
     }
 
+    function validNotificationPreferences() {
+      let data = request.resource.data;
+      return data.keys().hasAll([
+          'dailyReminderEnabled', 'dailyReminderHour', 'dailyReminderMinute', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'dailyReminderEnabled', 'dailyReminderHour', 'dailyReminderMinute', 'updatedAt'
+        ])
+        && data.dailyReminderEnabled is bool
+        && data.dailyReminderHour is int
+        && data.dailyReminderHour >= 0
+        && data.dailyReminderHour <= 23
+        && data.dailyReminderMinute is int
+        && data.dailyReminderMinute >= 0
+        && data.dailyReminderMinute <= 59
+        && data.updatedAt is timestamp;
+    }
+
+    function validPushDevice() {
+      let data = request.resource.data;
+      return data.keys().hasAll(['token', 'platform', 'updatedAt'])
+        && data.keys().hasOnly(['token', 'platform', 'updatedAt'])
+        && data.token is string
+        && data.token.size() > 0
+        && data.token.size() <= 4096
+        && data.platform == 'android'
+        && data.updatedAt is timestamp;
+    }
+
     match /users/{uid} {
       allow read: if ownsUser(uid);
       allow create: if ownsUser(uid) && validUserProfile(uid);
@@ -97,6 +126,20 @@ service cloud.firestore {
         allow update: if ownsUser(uid)
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read'])
           && validNotification();
+        allow delete: if ownsUser(uid);
+      }
+
+      match /settings/{settingId} {
+        allow read: if ownsUser(uid) && settingId == 'notifications';
+        allow create, update: if ownsUser(uid)
+          && settingId == 'notifications'
+          && validNotificationPreferences();
+        allow delete: if false;
+      }
+
+      match /devices/{deviceId} {
+        allow read: if ownsUser(uid);
+        allow create, update: if ownsUser(uid) && validPushDevice();
         allow delete: if ownsUser(uid);
       }
     }

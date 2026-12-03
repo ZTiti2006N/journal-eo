@@ -31,6 +31,9 @@ const mockGetDoc = vi.fn();
 const mockDoc = vi.fn((_db, collection: string, id: string) => ({ path: `${collection}/${id}` }));
 const mockServerTimestamp = vi.fn(() => 'SERVER_TIMESTAMP');
 const mockIsNativePlatform = vi.fn(() => false);
+const mockDeletePushDeviceToken = vi.fn();
+const mockStopPushNotificationListeners = vi.fn();
+const mockUnregisterPushNotifications = vi.fn();
 
 vi.mock('@/infrastructure/firebase/firebase', () => ({
   firebaseApp: { name: '[DEFAULT]' },
@@ -44,6 +47,15 @@ vi.mock('@/infrastructure/firebase/firestore', () => ({
 vi.mock('@/infrastructure/firebase/firebaseConfig', () => ({
   firebaseConfigured: true,
   missingFirebaseEnv: [],
+}));
+
+vi.mock('@/infrastructure/notifications/notificationService', () => ({
+  deletePushDeviceToken: (...args: unknown[]) => mockDeletePushDeviceToken(...args),
+}));
+
+vi.mock('@/infrastructure/notifications/pushNotificationService', () => ({
+  stopPushNotificationListeners: (...args: unknown[]) => mockStopPushNotificationListeners(...args),
+  unregisterPushNotifications: (...args: unknown[]) => mockUnregisterPushNotifications(...args),
 }));
 
 vi.mock('@capacitor/core', () => ({
@@ -74,7 +86,6 @@ vi.mock('firebase/firestore', () => ({
   serverTimestamp: () => mockServerTimestamp(),
   setDoc: (...args: unknown[]) => mockSetDoc(...args),
 }));
-
 
 const routerLinkStub = {
   template: '<a><slot /></a>',
@@ -108,11 +119,7 @@ describe('Auth module', () => {
     const user = await loginWithEmail('  trader@example.com  ', 'secret123');
 
     expect(mockSetPersistence).toHaveBeenCalled();
-    expect(mockSignInWithEmailAndPassword).toHaveBeenCalledWith(
-      expect.anything(),
-      'trader@example.com',
-      'secret123',
-    );
+    expect(mockSignInWithEmailAndPassword).toHaveBeenCalledWith(expect.anything(), 'trader@example.com', 'secret123');
     expect(user).toEqual(fakeUser);
   });
 
