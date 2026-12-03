@@ -1,8 +1,8 @@
 import { collection, getDocs, orderBy, query, Timestamp, where } from 'firebase/firestore';
 
 import { db } from '@/infrastructure/firebase/firestore';
-import { getUserDocument } from '@/services/auth/userService';
 import { summarizeRealizedTrades } from '@/services/statistics/statisticsService';
+import { getTradingAccount } from '@/services/tradingAccountService';
 import type { CalendarMonthRange, TradingDaySummary, TradingMonthSummary } from '@/types/calendar/calendar.types';
 import type { TradeRecord } from '@/types/trades/trade.types';
 
@@ -95,9 +95,12 @@ export function buildTradingMonthSummary(
   };
 }
 
-export async function fetchTradingCalendarCurrency(uid: string): Promise<string> {
-  const profile = await getUserDocument(uid);
-  const currency = typeof profile?.currency === 'string' && profile.currency ? profile.currency : 'USD';
+export async function fetchTradingCalendarCurrency(uid: string, accountId: string): Promise<string> {
+  const account = await getTradingAccount(uid, accountId);
+  if (!account) {
+    throw new Error('trading-accounts/not-found');
+  }
+  const currency = account.currency;
 
   try {
     new Intl.NumberFormat('fr-FR', { style: 'currency', currency }).format(0);
@@ -110,13 +113,16 @@ export async function fetchTradingCalendarCurrency(uid: string): Promise<string>
 
 export async function fetchClosedTradesForCalendarMonth(
   uid: string,
+  accountId: string,
   year: number,
   month: number,
 ): Promise<TradeRecord[]> {
   const firestore = requireDb();
   const { start, endExclusive } = getCalendarMonthRange(year, month);
   const tradesQuery = query(
-    collection(firestore, 'users', uid, 'trades'),
+    collection(firestore, 'trades'),
+    where('userId', '==', uid),
+    where('accountId', '==', accountId),
     where('closedAt', '>=', Timestamp.fromDate(start)),
     where('closedAt', '<', Timestamp.fromDate(endExclusive)),
     orderBy('closedAt', 'asc'),

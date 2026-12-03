@@ -14,6 +14,8 @@ function makeTrade(
   const timestamp = Timestamp.fromDate(new Date(closedAt));
   return {
     id,
+    userId: 'statistics-test-user',
+    accountId: 'account-1',
     symbol: 'EURUSD',
     type: 'BUY',
     entryPrice: 1,

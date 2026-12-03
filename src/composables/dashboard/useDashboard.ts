@@ -4,7 +4,7 @@ import type { ComputedRef, Ref } from 'vue';
 import { useAuth } from '@/composables/auth/useAuth';
 import {
   computeDashboardMetrics,
-  fetchUserDashboardData,
+  fetchTradingAccountDashboardData,
   filterTradesByPeriod,
 } from '@/services/dashboard/dashboardService';
 import { computeTradeStatistics } from '@/services/statistics/statisticsService';
@@ -30,7 +30,7 @@ export interface UseDashboardReturn {
   setCustomRange: (range: CustomDateRange) => void;
 }
 
-export function useDashboard(): UseDashboardReturn {
+export function useDashboard(accountId: Ref<string>): UseDashboardReturn {
   const { user } = useAuth();
 
   const period = ref<DashboardPeriod>('all');
@@ -70,7 +70,11 @@ export function useDashboard(): UseDashboardReturn {
     loading.value = true;
     errorMessage.value = '';
     try {
-      const data = await fetchUserDashboardData(uid);
+      if (!accountId.value) {
+        errorMessage.value = 'Sous-compte introuvable.';
+        return;
+      }
+      const data = await fetchTradingAccountDashboardData(uid, accountId.value);
       initialCapital.value = data.initialCapital;
       currency.value = data.currency;
       allTrades.value = data.trades;

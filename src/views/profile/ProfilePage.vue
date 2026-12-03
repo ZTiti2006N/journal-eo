@@ -79,26 +79,6 @@
                 <span>Nom affiché</span>
                 <input v-model="displayName" type="text" maxlength="80" autocomplete="name" required />
               </label>
-              <label class="field">
-                <span>Devise principale</span>
-                <select v-model="currency">
-                  <option value="USD">USD — Dollar américain</option>
-                  <option value="EUR">EUR — Euro</option>
-                  <option value="GBP">GBP — Livre sterling</option>
-                  <option value="MGA">MGA — Ariary malgache</option>
-                </select>
-                <small
-                  >La devise modifie l’affichage des métriques; aucun taux de change n’est appliqué aux trades.</small
-                >
-              </label>
-              <label class="field">
-                <span>Capital initial</span>
-                <input v-model="initialCapital" type="number" min="0" step="any" inputmode="decimal" required />
-                <small
-                  >Le capital actuel et les indicateurs seront recalculés. Les résultats des trades ne changent
-                  pas.</small
-                >
-              </label>
               <p v-if="detailsError" class="form-message error-message" role="alert">{{ detailsError }}</p>
               <p v-if="detailsSuccess" class="form-message success-message" role="status">{{ detailsSuccess }}</p>
               <ion-button type="submit" expand="block" :disabled="savingDetails">
@@ -244,8 +224,6 @@ const profile = ref<UserDocument | null>(null);
 const loadingProfile = ref(true);
 const profileLoadError = ref('');
 const displayName = ref('');
-const currency = ref<UserDocument['currency']>('USD');
-const initialCapital = ref('0');
 const savingDetails = ref(false);
 const detailsError = ref('');
 const detailsSuccess = ref('');
@@ -318,8 +296,6 @@ function errorText(error: unknown): string {
     'profile/user-not-found': 'Le profil utilisateur est introuvable dans Firestore.',
     'profile/email-unavailable': 'Aucune adresse email n’est associée à ce compte.',
     'profile/display-name-too-long': 'Le nom du compte dépasse la longueur maximale autorisée.',
-    'profile/invalid-initial-capital': 'Le capital initial doit être un nombre positif ou nul.',
-    'profile/invalid-currency': 'La devise sélectionnée n’est pas autorisée.',
     'profile/photo-cleanup-list-invalid': 'Les références de nettoyage des anciennes photos sont invalides.',
     'profile/invalid-new-email':
       'Veuillez saisir une nouvelle adresse email valide et différente de l’adresse actuelle.',
@@ -380,8 +356,6 @@ async function loadProfile(): Promise<void> {
 
     profile.value = loadedProfile;
     displayName.value = loadedProfile.displayName;
-    currency.value = loadedProfile.currency;
-    initialCapital.value = String(loadedProfile.initialCapital);
     nextEmail.value = currentUser.email ?? loadedProfile.email;
     photoUnavailable.value = false;
   } catch (error) {
@@ -411,39 +385,27 @@ async function saveDetails(): Promise<void> {
   }
 
   const cleanName = displayName.value.trim();
-  const parsedCapital = Number(initialCapital.value);
   detailsError.value = '';
   detailsSuccess.value = '';
   if (!cleanName || cleanName.length > 80) {
     detailsError.value = 'Le nom doit contenir entre 1 et 80 caractères.';
     return;
   }
-  if (!Number.isFinite(parsedCapital) || parsedCapital < 0) {
-    detailsError.value = 'Le capital initial doit être un nombre positif ou nul.';
-    return;
-  }
-
   savingDetails.value = true;
   try {
     await saveProfileDetails(currentUser, {
       displayName: cleanName,
-      currency: currency.value,
-      initialCapital: parsedCapital,
     });
     profile.value = {
       ...currentProfile,
       displayName: cleanName,
-      currency: currency.value,
-      initialCapital: parsedCapital,
     };
-    detailsSuccess.value = 'Profil enregistré. Les résultats individuels des trades n’ont pas été modifiés.';
+    detailsSuccess.value = 'Profil enregistré.';
   } catch (error) {
     if (getErrorCode(error) === 'profile/auth-display-name-sync-failed') {
       profile.value = {
         ...currentProfile,
         displayName: cleanName,
-        currency: currency.value,
-        initialCapital: parsedCapital,
       };
     }
     detailsError.value = errorText(error);

@@ -2,12 +2,11 @@
   <section class="recent-card">
     <div class="recent-header">
       <h2>Derniers trades</h2>
-      <ion-button fill="clear" size="small" router-link="/trades">Voir tout</ion-button>
+      <ion-button fill="clear" size="small" :router-link="accountPath('trades')">Voir tout</ion-button>
     </div>
 
     <div v-if="trades.length === 0" class="empty-state">
       <p>Aucune transaction enregistrée pour cette période.</p>
-      <ion-button router-link="/trades/new" size="small">Ajouter une transaction</ion-button>
     </div>
 
     <ul v-else class="trade-list">
@@ -45,12 +44,17 @@ import type { TradeResult } from '@/types/trade.types';
 const props = defineProps<{
   trades: DashboardTrade[];
   currency: string;
+  accountId: string;
 }>();
 
 const router = useRouter();
 
+function accountPath(path: string): string {
+  return `/accounts/${encodeURIComponent(props.accountId)}/${path}`;
+}
+
 function openTrade(id: string) {
-  router.push(`/trades/${id}`);
+  router.push(accountPath(`trades/${encodeURIComponent(id)}`));
 }
 
 function formatDate(value: unknown): string {

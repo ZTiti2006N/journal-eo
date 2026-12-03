@@ -9,8 +9,9 @@ page. Local reminders do not require Firebase or a server.
 
 Notification history is stored under
 `users/{uid}/notifications`. New trades create a history item in the same
-Firestore batch as the trade, so a failed batch cannot leave a trade without
-its corresponding in-app notification. Preferences are stored in
+Firestore transaction as the trade and update to its sub-account's current
+capital, so a failed transaction cannot leave those records out of sync.
+Preferences are stored in
 `users/{uid}/settings/notifications`.
 
 ## Android push notifications

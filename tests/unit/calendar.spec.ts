@@ -8,6 +8,8 @@ function makeTrade(id: string, result: TradeRecord['result'], profit: number, cl
   const timestamp = Timestamp.fromDate(closedAt);
   return {
     id,
+    userId: 'calendar-test-user',
+    accountId: 'account-1',
     symbol: 'EURUSD',
     type: 'BUY',
     entryPrice: 1,

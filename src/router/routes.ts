@@ -1,6 +1,8 @@
 import type { RouteRecordRaw } from 'vue-router';
 
 import MainLayout from '@/components/shared/MainLayout.vue';
+import CreateTradingAccountPage from '@/views/accounts/CreateTradingAccountPage.vue';
+import SubAccountsPage from '@/views/accounts/SubAccountsPage.vue';
 import ForgotPasswordPage from '@/views/auth/ForgotPasswordPage.vue';
 import LoginPage from '@/views/auth/LoginPage.vue';
 import RegisterPage from '@/views/auth/RegisterPage.vue';
@@ -41,6 +43,41 @@ export const routes: RouteRecordRaw[] = [
       {
         path: 'dashboard',
         name: 'dashboard',
+        component: SubAccountsPage,
+        meta: { title: 'Mes sous-comptes', requiresAuth: true },
+      },
+      {
+        path: 'accounts/new',
+        name: 'account-create',
+        component: CreateTradingAccountPage,
+        meta: { title: 'Créer un sous-compte', requiresAuth: true },
+      },
+      {
+        path: 'notifications',
+        name: 'notifications',
+        component: NotificationsPage,
+        meta: { title: 'Notifications', requiresAuth: true },
+      },
+      {
+        path: 'profile',
+        name: 'profile',
+        component: ProfilePage,
+        meta: { title: 'Profil', requiresAuth: true },
+      },
+      {
+        path: '',
+        redirect: { name: 'dashboard' },
+      },
+    ],
+  },
+  {
+    path: '/accounts/:accountId',
+    component: MainLayout,
+    meta: { requiresAuth: true },
+    children: [
+      {
+        path: 'dashboard',
+        name: 'account-dashboard',
         component: DashboardPage,
         meta: { title: 'Tableau de bord', requiresAuth: true },
       },
@@ -81,20 +118,8 @@ export const routes: RouteRecordRaw[] = [
         meta: { title: 'Calendrier de trading', requiresAuth: true },
       },
       {
-        path: 'notifications',
-        name: 'notifications',
-        component: NotificationsPage,
-        meta: { title: 'Notifications', requiresAuth: true },
-      },
-      {
-        path: 'profile',
-        name: 'profile',
-        component: ProfilePage,
-        meta: { title: 'Profil', requiresAuth: true },
-      },
-      {
         path: '',
-        redirect: '/dashboard',
+        redirect: { name: 'account-dashboard' },
       },
     ],
   },

@@ -1,8 +1,12 @@
 <template>
   <ion-page>
-    <ion-content :fullscreen="true" class="custom-background">
+    <ion-content
+      :fullscreen="true"
+      class="custom-background"
+      :class="{ 'login-background': loginTheme }"
+    >
       <div class="auth-wrapper">
-        <AuthHeader />
+        <AuthHeader :is-journal-eo="loginTheme" />
         <slot />
       </div>
     </ion-content>
@@ -13,12 +17,20 @@
 import { IonContent, IonPage } from '@ionic/vue';
 
 import AuthHeader from '@/components/auth/AuthHeader.vue';
+
+withDefaults(defineProps<{ loginTheme?: boolean }>(), {
+  loginTheme: false,
+});
 </script>
 
 <style scoped>
 .custom-background {
   --background: var(--jt-background);
   color: var(--jt-text-primary);
+}
+
+.login-background {
+  --background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
 }
 
 .auth-wrapper {

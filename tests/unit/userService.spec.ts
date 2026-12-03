@@ -52,8 +52,6 @@ describe('user service profile recovery', () => {
         uid: 'user-1',
         displayName: 'Trader',
         email: 'trader@example.com',
-        currency: 'USD',
-        initialCapital: 0,
       },
     );
     expect(mocks.transactionSet).toHaveBeenCalledWith(
@@ -62,8 +60,6 @@ describe('user service profile recovery', () => {
         uid: 'user-1',
         displayName: 'Trader',
         email: 'trader@example.com',
-        currency: 'USD',
-        initialCapital: 0,
         createdAt: 'SERVER_TIMESTAMP',
         updatedAt: 'SERVER_TIMESTAMP',
       }),
@@ -76,8 +72,6 @@ describe('user service profile recovery', () => {
       uid: 'user-1',
       displayName: 'Existing profile',
       email: 'trader@example.com',
-      currency: 'EUR',
-      initialCapital: 500,
     };
     mocks.transactionGet.mockResolvedValue({
       exists: () => true,

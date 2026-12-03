@@ -2,10 +2,10 @@
   <ion-page>
     <AppHeader :title="trade?.symbol ?? 'Détail du trade'">
       <template #start>
-        <ion-back-button default-href="/trades" />
+        <ion-back-button :default-href="accountPath('trades')" />
       </template>
       <template v-if="trade" #actions>
-        <ion-button :router-link="`/trades/${trade.id}/edit`">Modifier</ion-button>
+        <ion-button :router-link="accountPath(`trades/${trade.id}/edit`)">Modifier</ion-button>
       </template>
     </AppHeader>
 
@@ -17,7 +17,7 @@
 
         <div v-else-if="errorMessage" class="state-box error-box" role="alert">
           <p>{{ errorMessage }}</p>
-          <ion-button router-link="/trades" size="small">Retour aux trades</ion-button>
+          <ion-button :router-link="accountPath('trades')" size="small">Retour aux trades</ion-button>
         </div>
 
         <template v-else-if="trade">
@@ -30,7 +30,9 @@
               </div>
               <p class="profit-value" :class="profitClass">
                 {{
-                  trade.result === 'OPEN' ? 'Position ouverte' : `${trade.profit >= 0 ? '+' : ''}${trade.profit} USD`
+                  trade.result === 'OPEN'
+                    ? 'Position ouverte'
+                    : `${trade.profit >= 0 ? '+' : ''}${formatMoney(trade.profit)}`
                 }}
               </p>
             </div>
@@ -73,7 +75,7 @@
                 </select>
               </label>
               <label class="field">
-                <span>Profit / Perte *</span>
+                <span>Profit / Perte ({{ currency }}) *</span>
                 <input v-model="closeProfit" type="number" step="any" placeholder="0.00" />
               </label>
             </div>
@@ -120,7 +122,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { IonBackButton, IonButton, IonContent, IonPage, IonSpinner } from '@ionic/vue';
 import { useRoute, useRouter } from 'vue-router';
 
@@ -137,14 +139,17 @@ import {
   updateTradeImages,
 } from '@/services/trades/tradeService';
 import { isValidTradeOutcomeProfit } from '@/services/trades/tradeValidation';
+import { getTradingAccount } from '@/services/tradingAccountService';
 import type { TradeRecord, TradeResult } from '@/types/trades/trade.types';
 
 const route = useRoute();
 const router = useRouter();
 const { user } = useAuth();
 
-const tradeId = String(route.params.id ?? '');
+const tradeId = computed(() => String(route.params.id ?? ''));
+const accountId = computed(() => String(route.params.accountId ?? ''));
 const trade = ref<TradeRecord | null>(null);
+const currency = ref('USD');
 const loading = ref(false);
 const errorMessage = ref('');
 
@@ -182,7 +187,8 @@ const profitClass = computed(() => {
 
 async function loadTrade() {
   const uid = user.value?.uid;
-  if (!uid || !tradeId) {
+  if (!uid || !tradeId.value || !accountId.value) {
+    trade.value = null;
     errorMessage.value = 'Transaction introuvable.';
     return;
   }
@@ -190,9 +196,16 @@ async function loadTrade() {
   loading.value = true;
   errorMessage.value = '';
   try {
-    trade.value = await getTradeById(uid, tradeId);
-    if (!trade.value) {
+    const [account, loadedTrade] = await Promise.all([
+      getTradingAccount(uid, accountId.value),
+      getTradeById(uid, accountId.value, tradeId.value),
+    ]);
+    if (!account || !loadedTrade) {
+      trade.value = null;
       errorMessage.value = 'Transaction introuvable.';
+    } else {
+      currency.value = account.currency;
+      trade.value = loadedTrade;
     }
   } catch {
     errorMessage.value = 'Impossible de charger la transaction.';
@@ -222,7 +235,7 @@ async function handleCloseTrade() {
 
   closing.value = true;
   try {
-    await closeTrade(uid, trade.value.id, {
+    await closeTrade(uid, accountId.value, trade.value.id, {
       exitPrice: parsedExit,
       profit: parsedProfit,
       result: closeResult.value,
@@ -251,7 +264,7 @@ async function handleRemoveImage(secureUrl: string) {
   removingImageUrl.value = secureUrl;
   try {
     const remainingImages = getTradeImages(currentTrade).filter((image) => image.secureUrl !== secureUrl);
-    await updateTradeImages(uid, currentTrade.id, remainingImages);
+    await updateTradeImages(uid, accountId.value, currentTrade.id, remainingImages);
     await loadTrade();
   } catch (error) {
     const code = error && typeof error === 'object' && 'code' in error ? String(error.code) : '';
@@ -273,7 +286,7 @@ async function handleRemoveAllImages() {
   imageError.value = '';
   deletingAllImages.value = true;
   try {
-    await updateTradeImages(uid, currentTrade.id, []);
+    await updateTradeImages(uid, accountId.value, currentTrade.id, []);
     await loadTrade();
   } catch (error) {
     const code = error && typeof error === 'object' && 'code' in error ? String(error.code) : '';
@@ -297,9 +310,9 @@ async function handleDelete() {
   deleting.value = true;
   deleteError.value = '';
   try {
-    await deleteTrade(uid, trade.value.id);
+    await deleteTrade(uid, accountId.value, trade.value.id);
     showDeleteModal.value = false;
-    await router.replace('/trades');
+    await router.replace(accountPath('trades'));
   } catch (error) {
     const code = error && typeof error === 'object' && 'code' in error ? String(error.code) : '';
     deleteError.value = code ? `Impossible de supprimer le trade (${code}).` : 'Impossible de supprimer le trade.';
@@ -308,9 +321,20 @@ async function handleDelete() {
   }
 }
 
-onMounted(() => {
-  void loadTrade();
-});
+function accountPath(path: string): string {
+  return `/accounts/${encodeURIComponent(accountId.value)}/${path}`;
+}
+
+function formatMoney(value: number): string {
+  return new Intl.NumberFormat('fr-FR', {
+    style: 'currency',
+    currency: currency.value,
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(value);
+}
+
+watch([tradeId, accountId], () => void loadTrade(), { immediate: true });
 </script>
 
 <style scoped>

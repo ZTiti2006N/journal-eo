@@ -99,7 +99,7 @@
 import { IonButton, IonContent, IonIcon, IonPage, IonSpinner, onIonViewWillEnter } from '@ionic/vue';
 import { chevronBackOutline, chevronForwardOutline } from 'ionicons/icons';
 import { computed, ref } from 'vue';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 
 import AppHeader from '@/components/shared/AppHeader.vue';
 import SelectedDayDetails from '@/components/calendar/SelectedDayDetails.vue';
@@ -109,6 +109,8 @@ import { useTradingCalendar } from '@/composables/calendar/useTradingCalendar';
 
 const { user } = useAuth();
 const router = useRouter();
+const route = useRoute();
+const accountId = computed(() => (typeof route.params.accountId === 'string' ? route.params.accountId : null));
 const firstEnter = ref(true);
 const {
   displayedMonth,
@@ -127,7 +129,7 @@ const {
   goToToday,
   selectDate,
   refresh,
-} = useTradingCalendar(computed(() => user.value?.uid ?? null));
+} = useTradingCalendar(computed(() => user.value?.uid ?? null), accountId);
 
 onIonViewWillEnter(() => {
   if (firstEnter.value) {
@@ -138,7 +140,7 @@ onIonViewWillEnter(() => {
 });
 
 function openTrade(tradeId: string): void {
-  void router.push({ name: 'trade-detail', params: { id: tradeId } });
+  void router.push({ name: 'trade-detail', params: { accountId: accountId.value, id: tradeId } });
 }
 
 function formatSignedMoney(value: number): string {

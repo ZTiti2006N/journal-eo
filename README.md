@@ -1,4 +1,4 @@
-# Journal Trading
+# Journal-Eo
 
 Application mobile Ionic Vue destinée à tenir un journal personnel de trading. Elle ne passe aucun ordre auprès d’un broker.
 
@@ -19,7 +19,9 @@ Application mobile Ionic Vue destinée à tenir un journal personnel de trading.
 - `src/infrastructure/` : intégrations Firebase, Cloudinary et notifications
 - `firestore.rules` : règles d’accès Firestore
 
-Les pages métier de trades, statistiques et notifications sont des points d’intégration; les formulaires et requêtes métier restent à développer.
+Après connexion, `/dashboard` affiche les sous-comptes de trading et `/accounts/new` permet d’en créer un. Le dashboard, les trades, le calendrier et les statistiques sont ensuite accessibles dans `/accounts/:accountId/...`.
+
+Les profils et préférences restent dans `users/{uid}`. Les comptes sont stockés dans `tradingAccounts/{accountId}` et les trades dans `trades/{tradeId}`, chacun lié à son propriétaire avec `userId`; les trades sont également liés au sous-compte avec `accountId`. Les anciennes données de trading imbriquées sous `users/{uid}/trades` ne sont pas migrées automatiquement.
 
 ## Installation locale
 

@@ -1,8 +1,5 @@
-import { doc, getDoc } from 'firebase/firestore';
-
-import { db } from '@/infrastructure/firebase/firestore';
-import { getUserTrades } from '@/services/trades/tradeService';
-import type { UserProfile } from '@/types/profile.types';
+import { getTradingAccountTrades } from '@/services/trades/tradeService';
+import { getTradingAccount } from '@/services/tradingAccountService';
 import type {
   EquityStatisticsPoint,
   PerformanceBreakdown,
@@ -316,16 +313,15 @@ export function computeTradeStatistics(
   };
 }
 
-export async function fetchUserTradeStatistics(uid: string): Promise<TradeStatistics> {
-  if (!db) {
-    throw new Error('firebase/not-configured');
+export async function fetchTradingAccountStatistics(uid: string, accountId: string): Promise<TradeStatistics> {
+  const [trades, account] = await Promise.all([
+    getTradingAccountTrades(uid, accountId),
+    getTradingAccount(uid, accountId),
+  ]);
+  if (!account) {
+    throw new Error('trading-accounts/not-found');
   }
-
-  const [trades, profileSnapshot] = await Promise.all([getUserTrades(uid), getDoc(doc(db, 'users', uid))]);
-  const profile = profileSnapshot.exists() ? (profileSnapshot.data() as Partial<UserProfile>) : null;
-  const initialCapital =
-    typeof profile?.initialCapital === 'number' && Number.isFinite(profile.initialCapital) ? profile.initialCapital : 0;
-  const currency = typeof profile?.currency === 'string' && profile.currency ? profile.currency : 'USD';
+  const { initialCapital, currency } = account;
 
   try {
     new Intl.NumberFormat('fr-FR', { style: 'currency', currency }).format(0);

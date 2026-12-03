@@ -22,12 +22,13 @@ Les variables `VITE_*` sont intégrées au code client. N’y stockez que les pa
 
 1. Dans **Firestore Database**, créez une base en mode production.
 2. Choisissez soigneusement une région proche des utilisateurs; la région ne pourra pas être modifiée après création.
-3. Les profils sont stockés sous `users/{uid}`. Les transactions et notifications sont dans les sous-collections `trades` et `notifications`.
-4. Le client crée un profil avec un capital initial de zéro et la devise `USD`; l’utilisateur pourra modifier ces valeurs ensuite.
+3. Les profils et préférences sont stockés sous `users/{uid}`. Les sous-comptes de trading sont dans la collection racine `tradingAccounts`; chaque document contient notamment `userId`, le numéro, le broker, le type, le capital initial et actuel, et la devise.
+4. Les trades sont dans la collection racine `trades` et contiennent `userId` et `accountId`; les notifications restent dans `users/{uid}/notifications`.
+5. Les anciennes données de trading stockées sous `users/{uid}/trades` ne sont pas migrées automatiquement. Elles ne sont plus lues par les nouveaux écrans; exportez-les avant toute suppression manuelle dans la console Firebase.
 
 ## 4. Publier règles et index
 
-Installez Firebase CLI si nécessaire, connectez-vous et associez le projet Firebase créé :
+Installez Firebase CLI si nécessaire, connectez-vous et associez le projet Firebase créé. Déployez les règles et index du projet :
 
 ```powershell
 firebase login

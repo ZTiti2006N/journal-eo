@@ -44,21 +44,22 @@ describe('useTradingCalendar', () => {
   test('loads only the visible month and reuses a cached month when navigating back', async () => {
     const scope = effectScope();
     const userId = ref<string | null>('user-1');
+    const accountId = ref<string | null>('account-1');
     const today = new Date(2026, 11, 15);
-    const calendar = scope.run(() => useTradingCalendar(userId, new Date(2026, 2, 31), today));
+    const calendar = scope.run(() => useTradingCalendar(userId, accountId, new Date(2026, 2, 31), today));
     if (!calendar) {
       throw new Error('Composable failed to initialize');
     }
 
     await flushPromises();
     expect(fetchTrades).toHaveBeenCalledTimes(1);
-    expect(fetchTrades).toHaveBeenLastCalledWith('user-1', 2026, 2);
+    expect(fetchTrades).toHaveBeenLastCalledWith('user-1', 'account-1', 2026, 2);
 
     calendar.previousMonth();
     await nextTick();
     await flushPromises();
     expect(fetchTrades).toHaveBeenCalledTimes(2);
-    expect(fetchTrades).toHaveBeenLastCalledWith('user-1', 2026, 1);
+    expect(fetchTrades).toHaveBeenLastCalledWith('user-1', 'account-1', 2026, 1);
     expect(calendar.selectedDate.value).toEqual(new Date(2026, 1, 28));
 
     calendar.nextMonth();
@@ -74,7 +75,10 @@ describe('useTradingCalendar', () => {
   test('accepts a selected date only inside the displayed local month', async () => {
     const scope = effectScope();
     const userId = ref<string | null>('user-1');
-    const calendar = scope.run(() => useTradingCalendar(userId, new Date(2026, 2, 15), new Date(2026, 11, 15)));
+    const accountId = ref<string | null>('account-1');
+    const calendar = scope.run(() =>
+      useTradingCalendar(userId, accountId, new Date(2026, 2, 15), new Date(2026, 11, 15)),
+    );
     if (!calendar) {
       throw new Error('Composable failed to initialize');
     }

@@ -1,10 +1,16 @@
 import { mount } from '@vue/test-utils';
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { computed } from 'vue';
 
 import AppBottomNavigation from '@/components/shared/AppBottomNavigation.vue';
 import AppHeader from '@/components/shared/AppHeader.vue';
 import { navigationStatusKey } from '@/components/shared/navigationStatus';
+
+const routeState = vi.hoisted(() => ({ params: {} as Record<string, string> }));
+
+vi.mock('vue-router', () => ({
+  useRoute: () => routeState,
+}));
 
 const ionicStubs = {
   IonBadge: { template: '<span><slot /></span>' },
@@ -26,14 +32,19 @@ const ionicStubs = {
 };
 
 describe('shared app navigation', () => {
-  test('shows the five primary destinations', () => {
+  test('shows account navigation only after a trading account is selected', () => {
+    routeState.params = {};
     const wrapper = mount(AppBottomNavigation, { global: { stubs: ionicStubs } });
 
-    expect(wrapper.findAll('nav a').map((link) => link.attributes('href'))).toEqual([
-      '/dashboard',
-      '/trades',
-      '/calendar',
-      '/statistics',
+    expect(wrapper.findAll('nav a').map((link) => link.attributes('href'))).toEqual(['/dashboard', '/profile']);
+
+    routeState.params = { accountId: 'account-1' };
+    const accountWrapper = mount(AppBottomNavigation, { global: { stubs: ionicStubs } });
+    expect(accountWrapper.findAll('nav a').map((link) => link.attributes('href'))).toEqual([
+      '/accounts/account-1/dashboard',
+      '/accounts/account-1/trades',
+      '/accounts/account-1/calendar',
+      '/accounts/account-1/statistics',
       '/profile',
     ]);
   });

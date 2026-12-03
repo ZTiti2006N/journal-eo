@@ -1,6 +1,6 @@
 <template>
   <ion-page>
-    <AppHeader title="">
+    <AppHeader title="Dashboard du sous-compte">
       <template #actions>
         <ion-button
           class="refresh-action"
@@ -22,9 +22,9 @@
             <h1>Dashboard</h1>
             <p class="current-date">{{ formattedToday }}</p>
           </div>
-          <ion-button class="add-trade-button" router-link="/trades/new" aria-label="Ajouter un trade">
-            <ion-icon :icon="addOutline" aria-hidden="true" />
-            <span class="add-trade-label">Nouveau trade</span>
+          <ion-button class="back-accounts-button" router-link="/dashboard" aria-label="Retour aux sous-comptes">
+            <ion-icon :icon="arrowBackOutline" aria-hidden="true" />
+            <span class="back-accounts-label">Retour</span>
           </ion-button>
         </header>
 
@@ -100,12 +100,12 @@
               <h2>Votre journal commence ici</h2>
               <p>Ajoutez votre premier trade pour suivre votre capital et vos statistiques.</p>
             </div>
-            <ion-button router-link="/trades/new" class="empty-cta">Ajouter un trade</ion-button>
+            <ion-button :router-link="accountPath('trades/new')" class="empty-cta">Ajouter un trade</ion-button>
           </div>
 
           <EquityChart :points="metrics.equityCurve" :currency="metrics.currency" :period-label="periodLabel" />
 
-          <RecentTrades :trades="metrics.recentTrades" :currency="metrics.currency" />
+          <RecentTrades :trades="metrics.recentTrades" :currency="metrics.currency" :account-id="accountId" />
         </template>
       </main>
     </ion-content>
@@ -115,7 +115,8 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { IonButton, IonContent, IonIcon, IonPage, IonSpinner, onIonViewWillEnter } from '@ionic/vue';
-import { addOutline, refreshOutline, statsChartOutline, trendingDownOutline } from 'ionicons/icons';
+import { arrowBackOutline, refreshOutline, statsChartOutline, trendingDownOutline } from 'ionicons/icons';
+import { useRoute } from 'vue-router';
 
 import CapitalCard from '@/components/dashboard/CapitalCard.vue';
 import DashboardMetricCard from '@/components/dashboard/DashboardMetricCard.vue';
@@ -130,6 +131,8 @@ import { useDashboard } from '@/composables/dashboard/useDashboard';
 import type { DashboardPeriod } from '@/types/dashboard/dashboard.types';
 
 const { user } = useAuth();
+const route = useRoute();
+const accountId = computed(() => (typeof route.params.accountId === 'string' ? route.params.accountId : ''));
 const {
   period,
   customRange,
@@ -142,7 +145,11 @@ const {
   loadDashboard,
   setPeriod,
   setCustomRange,
-} = useDashboard();
+} = useDashboard(accountId);
+
+function accountPath(path: string): string {
+  return `/accounts/${encodeURIComponent(accountId.value)}/${path}`;
+}
 
 const displayName = computed(() => user.value?.displayName?.trim() || 'trader');
 const greeting = computed(() => {
@@ -263,7 +270,7 @@ function formatMoney(value: number): string {
   text-transform: capitalize;
 }
 
-.add-trade-button {
+.back-accounts-button {
   min-height: 42px;
   flex: 0 0 auto;
   --background: var(--jt-accent);
@@ -275,7 +282,7 @@ function formatMoney(value: number): string {
   font-weight: 700;
 }
 
-.add-trade-button ion-icon {
+.back-accounts-button ion-icon {
   font-size: 1.1rem;
 }
 
@@ -386,13 +393,13 @@ function formatMoney(value: number): string {
     gap: 15px;
   }
 
-  .add-trade-button {
+  .back-accounts-button {
     width: 42px;
     --padding-start: 0;
     --padding-end: 0;
   }
 
-  .add-trade-label {
+  .back-accounts-label {
     display: none;
   }
 

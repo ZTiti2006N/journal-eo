@@ -22,12 +22,30 @@ import { readFile } from 'node:fs/promises';
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest';
 
 const PROJECT_ID = 'demo-journal-eo-rules';
+const FIRESTORE_EMULATOR_PORT = Number(process.env.FIRESTORE_EMULATOR_PORT || 8080);
 
 let testEnvironment: RulesTestEnvironment;
 
-function makeTrade(overrides: Record<string, unknown> = {}) {
+function makeTradingAccount(uid: string, overrides: Record<string, unknown> = {}) {
   const timestamp = Timestamp.fromDate(new Date('2026-03-01T10:00:00Z'));
   return {
+    userId: uid,
+    accountNumber: '123456',
+    brokerName: 'FTMO',
+    accountType: 'propfirm',
+    initialCapital: 1000,
+    currentCapital: 1000,
+    currency: 'EUR',
+    createdAt: timestamp,
+    ...overrides,
+  };
+}
+
+function makeTrade(uid: string, accountId: string, overrides: Record<string, unknown> = {}) {
+  const timestamp = Timestamp.fromDate(new Date('2026-03-01T10:00:00Z'));
+  return {
+    userId: uid,
+    accountId,
     symbol: 'EURUSD',
     type: 'BUY',
     entryPrice: 1.1,
@@ -57,7 +75,7 @@ describe('Firestore security rules', () => {
     const rules = await readFile(new URL('../../firestore.rules', import.meta.url), 'utf8');
     testEnvironment = await initializeTestEnvironment({
       projectId: PROJECT_ID,
-      firestore: { host: '127.0.0.1', port: 8080, rules },
+      firestore: { host: '127.0.0.1', port: FIRESTORE_EMULATOR_PORT, rules },
     });
   });
 
@@ -71,11 +89,11 @@ describe('Firestore security rules', () => {
     }
   });
 
-  test('restricts profile and trade access to their owner', async () => {
+  test('keeps profiles and trading accounts private to their owner', async () => {
     const ownerDb = authenticatedDb('owner');
     const otherDb = authenticatedDb('other');
     const profileRef = doc(ownerDb, 'users/owner');
-    const tradeRef = doc(ownerDb, 'users/owner/trades/trade-1');
+    const accountRef = doc(ownerDb, 'tradingAccounts/account-1');
     const timestamp = Timestamp.now();
 
     await assertSucceeds(
@@ -83,60 +101,77 @@ describe('Firestore security rules', () => {
         uid: 'owner',
         displayName: 'Owner',
         email: 'owner@example.com',
-        initialCapital: 1000,
-        currency: 'USD',
         createdAt: timestamp,
         updatedAt: timestamp,
       }),
     );
-    await assertFails(updateDoc(profileRef, { initialCapital: Infinity, updatedAt: Timestamp.now() }));
     await assertFails(updateDoc(profileRef, { role: 'admin' }));
     await assertFails(getDoc(doc(otherDb, 'users/owner')));
     await assertFails(deleteDoc(profileRef));
 
-    await assertSucceeds(setDoc(tradeRef, makeTrade()));
-    await assertFails(setDoc(doc(ownerDb, 'users/owner/trades/extra-field'), makeTrade({ isAdmin: true })));
-    await assertFails(updateDoc(tradeRef, { createdAt: Timestamp.now() }));
+    await assertSucceeds(setDoc(accountRef, makeTradingAccount('owner')));
+    await assertFails(getDoc(doc(otherDb, 'tradingAccounts/account-1')));
+    await assertFails(setDoc(doc(otherDb, 'tradingAccounts/forged'), makeTradingAccount('owner')));
+    await assertSucceeds(updateDoc(accountRef, { currentCapital: 950 }));
+    await assertFails(updateDoc(accountRef, { userId: 'other' }));
+
+    const accountsQuery = query(
+      collection(ownerDb, 'tradingAccounts'),
+      where('userId', '==', 'owner'),
+      orderBy('createdAt', 'desc'),
+    );
+    const accountsSnapshot = await assertSucceeds(getDocs(accountsQuery));
+    expect(accountsSnapshot.docs).toHaveLength(1);
+  });
+
+  test('requires trades to reference an account owned by the authenticated user', async () => {
+    const ownerDb = authenticatedDb('owner');
+    const otherDb = authenticatedDb('other');
+    await assertSucceeds(setDoc(doc(ownerDb, 'tradingAccounts/account-1'), makeTradingAccount('owner')));
+
+    const tradeRef = doc(ownerDb, 'trades/trade-1');
+    await assertSucceeds(setDoc(tradeRef, makeTrade('owner', 'account-1')));
+    await assertFails(setDoc(doc(ownerDb, 'trades/forged-user'), makeTrade('other', 'account-1')));
+    await assertFails(setDoc(doc(ownerDb, 'trades/forged-account'), makeTrade('owner', 'missing-account')));
+    await assertFails(setDoc(doc(otherDb, 'trades/forged-owner'), makeTrade('owner', 'account-1')));
+    await assertFails(getDoc(doc(otherDb, 'trades/trade-1')));
     await assertSucceeds(getDoc(tradeRef));
-    await assertFails(getDoc(doc(otherDb, 'users/owner/trades/trade-1')));
-    await assertFails(setDoc(doc(otherDb, 'users/owner/trades/forged'), makeTrade()));
+    await assertFails(setDoc(doc(ownerDb, 'users/owner/trades/legacy'), makeTrade('owner', 'account-1')));
   });
 
-  test('rejects non-finite trade numbers and outcome/profit mismatches', async () => {
+  test('rejects invalid trade numbers and outcome/profit mismatches', async () => {
     const db = authenticatedDb('owner');
-    const basePath = 'users/owner/trades';
+    await assertSucceeds(setDoc(doc(db, 'tradingAccounts/account-1'), makeTradingAccount('owner')));
 
-    await assertFails(setDoc(doc(db, `${basePath}/infinite-profit`), makeTrade({ profit: Infinity })));
-    await assertFails(setDoc(doc(db, `${basePath}/nan-price`), makeTrade({ entryPrice: Number.NaN })));
-    await assertFails(setDoc(doc(db, `${basePath}/wrong-win`), makeTrade({ profit: -10 })));
-    await assertFails(setDoc(doc(db, `${basePath}/wrong-break-even`), makeTrade({ result: 'BREAK_EVEN', profit: 1 })));
-    await assertSucceeds(setDoc(doc(db, `${basePath}/break-even`), makeTrade({ result: 'BREAK_EVEN', profit: 0 })));
+    await assertFails(setDoc(doc(db, 'trades/infinite-profit'), makeTrade('owner', 'account-1', { profit: Infinity })));
+    await assertFails(setDoc(doc(db, 'trades/nan-price'), makeTrade('owner', 'account-1', { entryPrice: Number.NaN })));
+    await assertFails(setDoc(doc(db, 'trades/wrong-win'), makeTrade('owner', 'account-1', { profit: -10 })));
+    await assertFails(
+      setDoc(doc(db, 'trades/wrong-break-even'), makeTrade('owner', 'account-1', { result: 'BREAK_EVEN', profit: 1 })),
+    );
+    await assertSucceeds(
+      setDoc(doc(db, 'trades/break-even'), makeTrade('owner', 'account-1', { result: 'BREAK_EVEN', profit: 0 })),
+    );
   });
 
-  test('allows unrelated edits to legacy trades but requires consistency when outcome fields change', async () => {
-    const tradePath = 'users/owner/trades/legacy';
-    await testEnvironment.withSecurityRulesDisabled(async (context) => {
-      await setDoc(doc(context.firestore(), tradePath), makeTrade({ result: 'WIN', profit: -10 }));
-    });
-
-    const tradeRef = doc(authenticatedDb('owner'), tradePath);
-    await assertSucceeds(updateDoc(tradeRef, { note: 'legacy note edited' }));
-    await assertFails(updateDoc(tradeRef, { profit: -20 }));
-    await assertSucceeds(updateDoc(tradeRef, { result: 'LOSS' }));
-  });
-
-  test('loads symbol-prefix queries with profit ordering', async () => {
+  test('validates trade updates and permits owner-only filtered history queries', async () => {
     const db = authenticatedDb('owner');
-    await testEnvironment.withSecurityRulesDisabled(async (context) => {
-      await setDoc(doc(context.firestore(), 'users/owner/trades/trade-1'), makeTrade({ symbol: 'EURUSD' }));
-      await setDoc(
-        doc(context.firestore(), 'users/owner/trades/trade-2'),
-        makeTrade({ symbol: 'EURJPY', profit: 20, result: 'WIN' }),
-      );
-    });
+    await assertSucceeds(setDoc(doc(db, 'tradingAccounts/account-1'), makeTradingAccount('owner')));
+    await assertSucceeds(setDoc(doc(db, 'trades/trade-1'), makeTrade('owner', 'account-1')));
+    await assertSucceeds(updateDoc(doc(db, 'trades/trade-1'), { note: 'reviewed' }));
+    await assertFails(updateDoc(doc(db, 'trades/trade-1'), { profit: -20 }));
+    await assertSucceeds(updateDoc(doc(db, 'trades/trade-1'), { result: 'LOSS', profit: -20 }));
 
+    await assertSucceeds(
+      setDoc(
+        doc(db, 'trades/trade-2'),
+        makeTrade('owner', 'account-1', { symbol: 'EURJPY', profit: 20, result: 'WIN' }),
+      ),
+    );
     const tradesQuery = query(
-      collection(db, 'users/owner/trades'),
+      collection(db, 'trades'),
+      where('userId', '==', 'owner'),
+      where('accountId', '==', 'account-1'),
       where('symbol', '>=', 'EUR'),
       where('symbol', '<=', `EUR${'\uf8ff'}`),
       orderBy('profit', 'desc'),

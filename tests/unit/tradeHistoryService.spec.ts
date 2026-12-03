@@ -2,7 +2,7 @@ import { Timestamp, type QueryDocumentSnapshot } from 'firebase/firestore';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
 import {
-  getUserTradesPage,
+  getTradingAccountTradesPage,
   invalidateTradeHistoryCache,
   TRADE_HISTORY_PAGE_SIZE,
 } from '@/services/trades/tradeService';
@@ -53,7 +53,7 @@ describe('trade history query', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     invalidateTradeHistoryCache('user-1');
-    firestoreMocks.collection.mockReturnValue({ path: 'users/user-1/trades' });
+    firestoreMocks.collection.mockReturnValue({ path: 'trades' });
     firestoreMocks.where.mockImplementation((...args: unknown[]) => ({ kind: 'where', args }));
     firestoreMocks.orderBy.mockImplementation((...args: unknown[]) => ({ kind: 'orderBy', args }));
     firestoreMocks.startAfter.mockImplementation((cursor: unknown) => ({ kind: 'startAfter', cursor }));
@@ -79,8 +79,10 @@ describe('trade history query', () => {
       sortDirection: 'desc',
     };
 
-    const result = await getUserTradesPage('user-1', filters, cursor);
+    const result = await getTradingAccountTradesPage('user-1', 'account-1', filters, cursor);
 
+    expect(firestoreMocks.where).toHaveBeenCalledWith('userId', '==', 'user-1');
+    expect(firestoreMocks.where).toHaveBeenCalledWith('accountId', '==', 'account-1');
     expect(firestoreMocks.where).toHaveBeenCalledWith('symbol', '>=', 'XAU');
     expect(firestoreMocks.where).toHaveBeenCalledWith('symbol', '<=', `XAU${'\uf8ff'}`);
     expect(firestoreMocks.where).toHaveBeenCalledWith('type', '==', 'SELL');
@@ -104,7 +106,7 @@ describe('trade history query', () => {
       docs: [{ id: 'trade-1', data: () => ({ symbol: 'EURUSD', imageUrls: [] }) }],
     });
 
-    const result = await getUserTradesPage('user-1', {
+    const result = await getTradingAccountTradesPage('user-1', 'account-1', {
       symbolPrefix: '',
       type: null,
       result: null,
@@ -139,17 +141,17 @@ describe('trade history query', () => {
     };
 
     try {
-      const firstPage = await getUserTradesPage('user-1', filters);
-      const cachedPage = await getUserTradesPage('user-1', filters);
+      const firstPage = await getTradingAccountTradesPage('user-1', 'account-1', filters);
+      const cachedPage = await getTradingAccountTradesPage('user-1', 'account-1', filters);
       expect(firestoreMocks.getDocs).toHaveBeenCalledTimes(1);
       expect(cachedPage.trades).toEqual(firstPage.trades);
 
       await vi.advanceTimersByTimeAsync(60_001);
-      await getUserTradesPage('user-1', filters);
+      await getTradingAccountTradesPage('user-1', 'account-1', filters);
       expect(firestoreMocks.getDocs).toHaveBeenCalledTimes(2);
 
       invalidateTradeHistoryCache('user-1');
-      await getUserTradesPage('user-1', filters);
+      await getTradingAccountTradesPage('user-1', 'account-1', filters);
       expect(firestoreMocks.getDocs).toHaveBeenCalledTimes(3);
     } finally {
       vi.useRealTimers();

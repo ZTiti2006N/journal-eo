@@ -82,6 +82,8 @@ describe('Trades module', () => {
     const timestamp = Timestamp.fromDate(new Date('2026-01-01T10:00:00'));
     const trade: TradeRecord = {
       id: 'trade-1',
+      userId: 'user-1',
+      accountId: 'account-1',
       symbol: 'CUSTOMFX',
       type: 'BUY',
       entryPrice: 1.1,

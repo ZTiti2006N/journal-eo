@@ -27,6 +27,8 @@ export interface TradeInput {
 }
 
 export interface TradeDocument extends TradeInput {
+  userId: string;
+  accountId: string;
   createdAt: Timestamp;
   updatedAt: Timestamp;
 }

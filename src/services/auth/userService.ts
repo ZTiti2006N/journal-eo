@@ -7,7 +7,7 @@ import type { UserDocument } from '@/types/auth/auth.types';
 export type UserProfileChanges = Partial<
   Pick<
     UserDocument,
-    'displayName' | 'email' | 'initialCapital' | 'currency' | 'photoURL' | 'photoPublicId' | 'photoCleanupPending'
+    'displayName' | 'email' | 'photoURL' | 'photoPublicId' | 'photoCleanupPending'
   >
 >;
 
@@ -21,8 +21,6 @@ export async function createUserDocument(user: User, displayName: string): Promi
     uid: user.uid,
     displayName: displayName.trim(),
     email: user.email ?? '',
-    currency: 'USD',
-    initialCapital: 0,
     createdAt: timestamp,
     updatedAt: timestamp,
   };
@@ -69,8 +67,6 @@ export async function ensureUserDocument(user: User): Promise<UserDocument> {
       uid: user.uid,
       displayName,
       email,
-      currency: 'USD',
-      initialCapital: 0,
       createdAt: timestamp,
       updatedAt: timestamp,
     };
@@ -82,16 +78,6 @@ export async function ensureUserDocument(user: User): Promise<UserDocument> {
 export async function updateUserDocument(uid: string, changes: UserProfileChanges): Promise<void> {
   if (!db) {
     throw new Error('firebase/not-configured');
-  }
-
-  if (
-    changes.initialCapital !== undefined &&
-    (!Number.isFinite(changes.initialCapital) || changes.initialCapital < 0)
-  ) {
-    throw new Error('profile/invalid-initial-capital');
-  }
-  if (changes.currency !== undefined && !['USD', 'EUR', 'GBP', 'MGA'].includes(changes.currency)) {
-    throw new Error('profile/invalid-currency');
   }
 
   await updateDoc(doc(db, 'users', uid), {

@@ -3,7 +3,7 @@
     <AppHeader title="Statistiques">
       <template #actions>
         <ion-button :disabled="loading" @click="loadStatistics">Actualiser</ion-button>
-        <ion-button router-link="/trades/new">+ Trade</ion-button>
+        <ion-button :router-link="accountPath('trades/new')">+ Trade</ion-button>
       </template>
     </AppHeader>
 
@@ -17,7 +17,9 @@
               Trades clôturés · Montants en {{ statistics.currency }} · Résultats regroupés par date de clôture
             </p>
           </div>
-          <ion-button class="add-trade-button" router-link="/trades/new">Ajouter un trade</ion-button>
+          <ion-button class="add-trade-button" :router-link="accountPath('trades/new')">
+            Ajouter un trade
+          </ion-button>
         </header>
 
         <div v-if="loading && !statistics" class="state-card">
@@ -170,8 +172,9 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import { IonButton, IonContent, IonPage, IonSpinner, onIonViewWillEnter } from '@ionic/vue';
+import { useRoute } from 'vue-router';
 
 import AppHeader from '@/components/shared/AppHeader.vue';
 import DrawdownChart from '@/components/statistics/DrawdownChart.vue';
@@ -183,10 +186,12 @@ import SymbolPerformance from '@/components/statistics/SymbolPerformance.vue';
 import TradingCalendar from '@/components/statistics/TradingCalendar.vue';
 import WinRateChart from '@/components/statistics/WinRateChart.vue';
 import { useAuth } from '@/composables/auth/useAuth';
-import { fetchUserTradeStatistics } from '@/services/statistics/statisticsService';
+import { fetchTradingAccountStatistics } from '@/services/statistics/statisticsService';
 import type { TradeStatistics, TradeStreaks } from '@/types/statistics.types';
 
 const { user } = useAuth();
+const route = useRoute();
+const accountId = computed(() => (typeof route.params.accountId === 'string' ? route.params.accountId : ''));
 const statistics = ref<TradeStatistics | null>(null);
 const loading = ref(false);
 const errorMessage = ref('');
@@ -195,17 +200,17 @@ let requestVersion = 0;
 async function loadStatistics(): Promise<void> {
   const version = ++requestVersion;
   const uid = user.value?.uid;
-  if (!uid) {
+  if (!uid || !accountId.value) {
     statistics.value = null;
     loading.value = false;
-    errorMessage.value = 'Utilisateur non authentifié.';
+    errorMessage.value = uid ? 'Sous-compte introuvable.' : 'Utilisateur non authentifié.';
     return;
   }
 
   loading.value = true;
   errorMessage.value = '';
   try {
-    const result = await fetchUserTradeStatistics(uid);
+    const result = await fetchTradingAccountStatistics(uid, accountId.value);
     if (version === requestVersion) {
       statistics.value = result;
     }
@@ -216,7 +221,7 @@ async function loadStatistics(): Promise<void> {
       if (message.startsWith('statistics/invalid-trade')) {
         errorMessage.value = 'Une transaction clôturée contient une date, un P/L ou un résultat invalide.';
       } else if (message === 'statistics/invalid-currency') {
-        errorMessage.value = 'La devise définie dans votre profil n’est pas reconnue.';
+        errorMessage.value = 'La devise définie pour ce sous-compte n’est pas reconnue.';
       } else if (code === 'permission-denied') {
         errorMessage.value = 'Accès Firestore refusé. Vérifiez les règles de sécurité.';
       } else {
@@ -274,6 +279,10 @@ function formatStreak(type: TradeStreaks['currentType'], count: number): string 
     return 'Aucune';
   }
   return `${count} ${type === 'WIN' ? 'gain(s)' : 'perte(s)'}`;
+}
+
+function accountPath(path: string): string {
+  return `/accounts/${encodeURIComponent(accountId.value)}/${path}`;
 }
 
 onIonViewWillEnter(() => {

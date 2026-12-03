@@ -1,5 +1,5 @@
 <template>
-  <AuthLayout>
+  <AuthLayout login-theme>
     <LoginForm @authenticated="handleAuthenticated" />
   </AuthLayout>
 </template>

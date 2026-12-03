@@ -28,8 +28,6 @@ export interface UserDocument {
   uid: string;
   displayName: string;
   email: string;
-  currency: 'USD' | 'EUR' | 'GBP' | 'MGA';
-  initialCapital: number;
   photoURL?: string | null;
   photoPublicId?: string;
   photoCleanupPending?: CloudinaryProfilePhotoReference[];

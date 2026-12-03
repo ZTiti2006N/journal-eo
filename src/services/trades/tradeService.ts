@@ -1,6 +1,5 @@
 import {
   collection,
-  deleteDoc,
   doc,
   type DocumentData,
   getDoc,
@@ -8,12 +7,11 @@ import {
   limit,
   orderBy,
   query,
+  runTransaction,
   serverTimestamp,
   startAfter,
   Timestamp,
-  updateDoc,
   where,
-  writeBatch,
   type QueryConstraint,
   type QueryDocumentSnapshot,
 } from 'firebase/firestore';
@@ -150,9 +148,14 @@ export function getTradeImages(trade: Pick<TradeInput, 'imageUrls' | 'imagePubli
   });
 }
 
-export async function getUserTrades(uid: string): Promise<TradeRecord[]> {
+export async function getTradingAccountTrades(uid: string, accountId: string): Promise<TradeRecord[]> {
   const firestore = requireDb();
-  const tradesQuery = query(collection(firestore, 'users', uid, 'trades'), orderBy('openedAt', 'desc'));
+  const tradesQuery = query(
+    collection(firestore, 'trades'),
+    where('userId', '==', uid),
+    where('accountId', '==', accountId),
+    orderBy('openedAt', 'desc'),
+  );
   const snapshot = await getDocs(tradesQuery);
 
   return snapshot.docs.map((tradeDoc) => ({
@@ -161,13 +164,14 @@ export async function getUserTrades(uid: string): Promise<TradeRecord[]> {
   }));
 }
 
-export async function getUserTradesPage(
+export async function getTradingAccountTradesPage(
   uid: string,
+  accountId: string,
   filters: TradeHistoryFilters,
   cursor: QueryDocumentSnapshot<DocumentData> | null = null,
 ): Promise<TradeHistoryPage> {
   const firestore = requireDb();
-  const cacheKey = `${uid}:${getTradeHistoryCacheKey(filters, cursor)}`;
+  const cacheKey = `${uid}:${accountId}:${getTradeHistoryCacheKey(filters, cursor)}`;
   const cacheEntry = tradeHistoryCache.get(cacheKey);
   if (cacheEntry?.uid === uid && cacheEntry.expiresAt > Date.now()) {
     tradeHistoryCache.delete(cacheKey);
@@ -185,7 +189,7 @@ export async function getUserTradesPage(
 
   const version = tradeHistoryVersions.get(uid) ?? 0;
   const request = (async (): Promise<TradeHistoryPage> => {
-    const constraints: QueryConstraint[] = [];
+    const constraints: QueryConstraint[] = [where('userId', '==', uid), where('accountId', '==', accountId)];
     const symbolPrefix = filters.symbolPrefix.trim().toUpperCase();
 
     if (symbolPrefix) {
@@ -219,7 +223,7 @@ export async function getUserTradesPage(
     }
     constraints.push(limit(TRADE_HISTORY_PAGE_SIZE + 1));
 
-    const tradesQuery = query(collection(firestore, 'users', uid, 'trades'), ...constraints);
+    const tradesQuery = query(collection(firestore, 'trades'), ...constraints);
     const snapshot = await getDocs(tradesQuery);
     const pageDocuments = snapshot.docs.slice(0, TRADE_HISTORY_PAGE_SIZE);
     const page: TradeHistoryPage = {
@@ -259,74 +263,139 @@ export async function getUserTradesPage(
   }
 }
 
-export async function getTradeById(uid: string, tradeId: string): Promise<TradeRecord | null> {
+export async function getTradeById(uid: string, accountId: string, tradeId: string): Promise<TradeRecord | null> {
   const firestore = requireDb();
-  const snapshot = await getDoc(doc(firestore, 'users', uid, 'trades', tradeId));
+  const snapshot = await getDoc(doc(firestore, 'trades', tradeId));
   if (!snapshot.exists()) {
     return null;
   }
 
-  return {
+  const trade = {
     id: snapshot.id,
     ...(snapshot.data() as TradeDocument),
   };
+  return trade.userId === uid && trade.accountId === accountId ? trade : null;
 }
 
-export async function createTrade(uid: string, input: TradeInput): Promise<string> {
+function getRealizedProfit(trade: Pick<TradeDocument, 'result' | 'profit'>): number {
+  return trade.result === 'OPEN' ? 0 : trade.profit;
+}
+
+function getCurrentCapital(value: unknown): number {
+  if (typeof value !== 'number' || !Number.isFinite(value)) {
+    throw new Error('trading-accounts/invalid-current-capital');
+  }
+  return value;
+}
+
+export async function createTrade(uid: string, accountId: string, input: TradeInput): Promise<string> {
   const firestore = requireDb();
   const timestamp = serverTimestamp();
   const normalizedProfit = input.result === 'OPEN' ? 0 : input.profit;
   const normalizedSymbol = normalizeTradeSymbol(input.symbol);
-  const tradeRef = doc(collection(firestore, 'users', uid, 'trades'));
+  const accountRef = doc(firestore, 'tradingAccounts', accountId);
+  const tradeRef = doc(collection(firestore, 'trades'));
   const notificationRef = doc(collection(firestore, 'users', uid, 'notifications'));
-  const batch = writeBatch(firestore);
-  batch.set(tradeRef, {
-    ...input,
-    symbol: normalizedSymbol,
-    profit: normalizedProfit,
-    closedAt: input.result === 'OPEN' ? null : (input.closedAt ?? Timestamp.now()),
-    createdAt: timestamp,
-    updatedAt: timestamp,
+  await runTransaction(firestore, async (transaction) => {
+    const accountSnapshot = await transaction.get(accountRef);
+    if (!accountSnapshot.exists() || accountSnapshot.data().userId !== uid) {
+      throw new Error('trading-accounts/not-found');
+    }
+
+    transaction.set(tradeRef, {
+      ...input,
+      userId: uid,
+      accountId,
+      symbol: normalizedSymbol,
+      profit: normalizedProfit,
+      closedAt: input.result === 'OPEN' ? null : (input.closedAt ?? Timestamp.now()),
+      createdAt: timestamp,
+      updatedAt: timestamp,
+    });
+    transaction.update(accountRef, {
+      currentCapital: getCurrentCapital(accountSnapshot.data().currentCapital) + normalizedProfit,
+    });
+    transaction.set(notificationRef, {
+      title: 'Trade enregistré',
+      message: `${normalizedSymbol} a été ajouté à votre journal.`,
+      type: 'trade',
+      read: false,
+      createdAt: timestamp,
+    });
   });
-  batch.set(notificationRef, {
-    title: 'Trade enregistré',
-    message: `${normalizedSymbol} a été ajouté à votre journal.`,
-    type: 'trade',
-    read: false,
-    createdAt: timestamp,
-  });
-  await batch.commit();
   invalidateTradeHistoryCache(uid);
 
   return tradeRef.id;
 }
 
-export async function updateTrade(uid: string, tradeId: string, input: TradeInput): Promise<void> {
+export async function updateTrade(uid: string, accountId: string, tradeId: string, input: TradeInput): Promise<void> {
   const firestore = requireDb();
   const normalizedProfit = input.result === 'OPEN' ? 0 : input.profit;
   const normalizedSymbol = normalizeTradeSymbol(input.symbol);
-  await updateDoc(doc(firestore, 'users', uid, 'trades', tradeId), {
-    ...input,
-    symbol: normalizedSymbol,
-    profit: normalizedProfit,
-    closedAt: input.result === 'OPEN' ? null : (input.closedAt ?? Timestamp.now()),
-    updatedAt: serverTimestamp(),
+  const tradeRef = doc(firestore, 'trades', tradeId);
+  const accountRef = doc(firestore, 'tradingAccounts', accountId);
+  await runTransaction(firestore, async (transaction) => {
+    const [tradeSnapshot, accountSnapshot] = await Promise.all([
+      transaction.get(tradeRef),
+      transaction.get(accountRef),
+    ]);
+    if (!tradeSnapshot.exists() || !accountSnapshot.exists()) {
+      throw new Error('trades/not-found');
+    }
+    const existingTrade = tradeSnapshot.data() as TradeDocument;
+    if (existingTrade.userId !== uid || existingTrade.accountId !== accountId || accountSnapshot.data().userId !== uid) {
+      throw new Error('trades/not-found');
+    }
+
+    const updatedAt = serverTimestamp();
+    transaction.update(accountRef, {
+      currentCapital:
+        getCurrentCapital(accountSnapshot.data().currentCapital) +
+        normalizedProfit -
+        getRealizedProfit(existingTrade),
+    });
+    transaction.update(tradeRef, {
+      ...input,
+      userId: uid,
+      accountId,
+      symbol: normalizedSymbol,
+      profit: normalizedProfit,
+      closedAt: input.result === 'OPEN' ? null : (input.closedAt ?? Timestamp.now()),
+      updatedAt,
+    });
   });
   invalidateTradeHistoryCache(uid);
 }
 
-export async function updateTradeImages(uid: string, tradeId: string, images: TradeImage[]): Promise<void> {
+export async function updateTradeImages(
+  uid: string,
+  accountId: string,
+  tradeId: string,
+  images: TradeImage[],
+): Promise<void> {
   const firestore = requireDb();
-  await updateDoc(doc(firestore, 'users', uid, 'trades', tradeId), {
-    imageUrls: images.map((image) => image.secureUrl),
-    imagePublicIds: images.map((image) => image.publicId),
-    updatedAt: serverTimestamp(),
+  await runTransaction(firestore, async (transaction) => {
+    const tradeRef = doc(firestore, 'trades', tradeId);
+    const tradeSnapshot = await transaction.get(tradeRef);
+    if (
+      !tradeSnapshot.exists() ||
+      tradeSnapshot.data().userId !== uid ||
+      tradeSnapshot.data().accountId !== accountId
+    ) {
+      throw new Error('trades/not-found');
+    }
+    transaction.update(tradeRef, {
+      imageUrls: images.map((image) => image.secureUrl),
+      imagePublicIds: images.map((image) => image.publicId),
+      updatedAt: serverTimestamp(),
+    });
   });
   invalidateTradeHistoryCache(uid);
 }
 
 export async function closeTrade(
   uid: string,
+  accountId: string,
   tradeId: string,
   payload: {
     exitPrice: number | null;
@@ -336,18 +405,67 @@ export async function closeTrade(
   },
 ): Promise<void> {
   const firestore = requireDb();
-  await updateDoc(doc(firestore, 'users', uid, 'trades', tradeId), {
-    exitPrice: payload.exitPrice,
-    profit: payload.profit,
-    result: payload.result,
-    closedAt: payload.closedAt ?? Timestamp.now(),
-    updatedAt: serverTimestamp(),
+  const tradeRef = doc(firestore, 'trades', tradeId);
+  const accountRef = doc(firestore, 'tradingAccounts', accountId);
+  await runTransaction(firestore, async (transaction) => {
+    const [tradeSnapshot, accountSnapshot] = await Promise.all([
+      transaction.get(tradeRef),
+      transaction.get(accountRef),
+    ]);
+    if (!tradeSnapshot.exists() || !accountSnapshot.exists()) {
+      throw new Error('trades/not-found');
+    }
+    const existingTrade = tradeSnapshot.data() as TradeDocument;
+    if (
+      existingTrade.userId !== uid ||
+      existingTrade.accountId !== accountId ||
+      accountSnapshot.data().userId !== uid
+    ) {
+      throw new Error('trades/not-found');
+    }
+
+    transaction.update(accountRef, {
+      currentCapital:
+        getCurrentCapital(accountSnapshot.data().currentCapital) +
+        payload.profit -
+        getRealizedProfit(existingTrade),
+    });
+    transaction.update(tradeRef, {
+      exitPrice: payload.exitPrice,
+      profit: payload.profit,
+      result: payload.result,
+      closedAt: payload.closedAt ?? Timestamp.now(),
+      updatedAt: serverTimestamp(),
+    });
   });
   invalidateTradeHistoryCache(uid);
 }
 
-export async function deleteTrade(uid: string, tradeId: string): Promise<void> {
+export async function deleteTrade(uid: string, accountId: string, tradeId: string): Promise<void> {
   const firestore = requireDb();
-  await deleteDoc(doc(firestore, 'users', uid, 'trades', tradeId));
+  const tradeRef = doc(firestore, 'trades', tradeId);
+  const accountRef = doc(firestore, 'tradingAccounts', accountId);
+  await runTransaction(firestore, async (transaction) => {
+    const [tradeSnapshot, accountSnapshot] = await Promise.all([
+      transaction.get(tradeRef),
+      transaction.get(accountRef),
+    ]);
+    if (!tradeSnapshot.exists() || !accountSnapshot.exists()) {
+      throw new Error('trades/not-found');
+    }
+    const existingTrade = tradeSnapshot.data() as TradeDocument;
+    if (
+      existingTrade.userId !== uid ||
+      existingTrade.accountId !== accountId ||
+      accountSnapshot.data().userId !== uid
+    ) {
+      throw new Error('trades/not-found');
+    }
+
+    transaction.update(accountRef, {
+      currentCapital: getCurrentCapital(accountSnapshot.data().currentCapital) - getRealizedProfit(existingTrade),
+    });
+    transaction.delete(tradeRef);
+  });
   invalidateTradeHistoryCache(uid);
 }

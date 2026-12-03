@@ -1,8 +1,17 @@
 <template>
   <header class="brand-header">
-    <div class="logo-container"><span class="logo-text">Journal</span><span class="logo-accent"> Trading</span></div>
+    <div class="logo-container">
+      <span class="logo-text">Journal</span>
+      <span class="logo-accent">{{ isJournalEo ? '-Eo' : ' Trading' }}</span>
+    </div>
   </header>
 </template>
+
+<script setup lang="ts">
+withDefaults(defineProps<{ isJournalEo?: boolean }>(), {
+  isJournalEo: false,
+});
+</script>
 
 <style scoped>
 .brand-header {

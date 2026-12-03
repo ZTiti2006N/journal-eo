@@ -1,9 +1,11 @@
 import { mount } from '@vue/test-utils';
 import type { Timestamp } from 'firebase/firestore';
 import { afterEach, describe, expect, test, vi } from 'vitest';
+import { ref } from 'vue';
 
 import CapitalCard from '@/components/dashboard/CapitalCard.vue';
 import PeriodSelector from '@/components/dashboard/PeriodSelector.vue';
+import RecentTrades from '@/components/dashboard/RecentTrades.vue';
 import { useDashboard } from '@/composables/dashboard/useDashboard';
 import * as dashboardService from '@/services/dashboard/dashboardService';
 import { computeDashboardMetrics, filterTradesByPeriod } from '@/services/dashboard/dashboardService';
@@ -15,6 +17,10 @@ vi.mock('@/infrastructure/firebase/firestore', () => ({
 
 vi.mock('@/composables/auth/useAuth', () => ({
   useAuth: () => ({ user: { value: { uid: 'dashboard-test-user' } } }),
+}));
+
+vi.mock('vue-router', () => ({
+  useRouter: () => ({ push: vi.fn() }),
 }));
 
 afterEach(() => {
@@ -30,6 +36,8 @@ function makeTimestamp(isoDate: string): Timestamp {
 
 function makeTrade(overrides: Partial<DashboardTrade> & { id: string }): DashboardTrade {
   return {
+    userId: 'dashboard-test-user',
+    accountId: 'account-1',
     symbol: 'EURUSD',
     type: 'BUY',
     entryPrice: 1.1,
@@ -136,8 +144,26 @@ describe('Dashboard service & components', () => {
     expect(wrapper.find('svg').exists()).toBe(false);
   });
 
+  test('does not show a create-transaction button in the recent-trades empty state', () => {
+    const wrapper = mount(RecentTrades, {
+      props: {
+        trades: [],
+        currency: 'EUR',
+        accountId: 'account-1',
+      },
+      global: {
+        stubs: {
+          IonButton: { template: '<button><slot /></button>' },
+        },
+      },
+    });
+
+    expect(wrapper.text()).toContain('Aucune transaction enregistrée');
+    expect(wrapper.text()).not.toContain('Ajouter une transaction');
+  });
+
   test('period statistics reuse recorded trades and exclude open trades', async () => {
-    vi.spyOn(dashboardService, 'fetchUserDashboardData').mockResolvedValue({
+    vi.spyOn(dashboardService, 'fetchTradingAccountDashboardData').mockResolvedValue({
       initialCapital: 1000,
       currency: 'USD',
       trades: [
@@ -154,7 +180,7 @@ describe('Dashboard service & components', () => {
       ],
     });
 
-    const dashboard = useDashboard();
+    const dashboard = useDashboard(ref('account-1'));
     dashboard.setPeriod('custom');
     dashboard.setCustomRange({ startDate: '2026-12-01', endDate: '2026-12-02' });
     await dashboard.loadDashboard();

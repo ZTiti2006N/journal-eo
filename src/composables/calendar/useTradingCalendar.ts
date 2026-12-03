@@ -41,7 +41,7 @@ function getErrorMessage(error: unknown): string {
     return 'Une transaction contient une date de clôture invalide.';
   }
   if (message === 'calendar/invalid-currency') {
-    return 'La devise définie dans votre profil n’est pas reconnue.';
+    return 'La devise définie pour ce sous-compte n’est pas reconnue.';
   }
   if (code === 'permission-denied') {
     return 'Accès Firestore refusé. Vérifiez les règles de sécurité.';
@@ -53,6 +53,7 @@ function getErrorMessage(error: unknown): string {
 
 export function useTradingCalendar(
   userId: Ref<string | null>,
+  accountId: Ref<string | null>,
   initialDate = new Date(),
   today = new Date(),
 ): TradingCalendarState {
@@ -66,7 +67,7 @@ export function useTradingCalendar(
   const monthCache = new Map<string, TradingMonthSummary>();
   const currencyCache = new Map<string, string>();
   const currencyRequests = new Map<string, Promise<string>>();
-  let activeUserId: string | null = null;
+  let activeContext: string | null = null;
   let requestVersion = 0;
 
   const displayedMonthKey = computed(
@@ -87,27 +88,28 @@ export function useTradingCalendar(
     );
   });
 
-  async function resolveCurrency(uid: string): Promise<string> {
-    const cached = currencyCache.get(uid);
+  async function resolveCurrency(uid: string, tradingAccountId: string): Promise<string> {
+    const key = `${uid}:${tradingAccountId}`;
+    const cached = currencyCache.get(key);
     if (cached) {
       return cached;
     }
 
-    const existingRequest = currencyRequests.get(uid);
+    const existingRequest = currencyRequests.get(key);
     if (existingRequest) {
       return existingRequest;
     }
 
-    const request = fetchTradingCalendarCurrency(uid).then((value) => {
-      currencyCache.set(uid, value);
+    const request = fetchTradingCalendarCurrency(uid, tradingAccountId).then((value) => {
+      currencyCache.set(key, value);
       return value;
     });
-    currencyRequests.set(uid, request);
+    currencyRequests.set(key, request);
     try {
       return await request;
     } finally {
-      if (currencyRequests.get(uid) === request) {
-        currencyRequests.delete(uid);
+      if (currencyRequests.get(key) === request) {
+        currencyRequests.delete(key);
       }
     }
   }
@@ -115,15 +117,17 @@ export function useTradingCalendar(
   async function loadMonth(force = false): Promise<void> {
     const version = ++requestVersion;
     const uid = userId.value;
-    if (!uid) {
+    const tradingAccountId = accountId.value;
+    if (!uid || !tradingAccountId) {
       monthSummary.value = null;
       loading.value = false;
-      errorMessage.value = 'Utilisateur non authentifié.';
+      errorMessage.value = uid ? 'Sous-compte introuvable.' : 'Utilisateur non authentifié.';
       return;
     }
 
-    if (uid !== activeUserId) {
-      activeUserId = uid;
+    const context = `${uid}:${tradingAccountId}`;
+    if (context !== activeContext) {
+      activeContext = context;
       monthCache.clear();
       currencyCache.clear();
       currencyRequests.clear();
@@ -133,7 +137,7 @@ export function useTradingCalendar(
 
     const year = displayedMonth.value.getFullYear();
     const month = displayedMonth.value.getMonth();
-    const cacheKey = `${uid}:${displayedMonthKey.value}`;
+    const cacheKey = `${context}:${displayedMonthKey.value}`;
     const cachedSummary = monthCache.get(cacheKey);
     if (cachedSummary && !force) {
       monthSummary.value = cachedSummary;
@@ -148,8 +152,13 @@ export function useTradingCalendar(
 
     try {
       const tradesRequest =
-        cachedSummary && !force ? Promise.resolve(null) : fetchClosedTradesForCalendarMonth(uid, year, month);
-      const [resolvedCurrency, trades] = await Promise.all([resolveCurrency(uid), tradesRequest]);
+        cachedSummary && !force
+          ? Promise.resolve(null)
+          : fetchClosedTradesForCalendarMonth(uid, tradingAccountId, year, month);
+      const [resolvedCurrency, trades] = await Promise.all([
+        resolveCurrency(uid, tradingAccountId),
+        tradesRequest,
+      ]);
       if (version !== requestVersion) {
         return;
       }
@@ -220,7 +229,7 @@ export function useTradingCalendar(
     selectedDate.value = new Date(today.getFullYear(), today.getMonth(), today.getDate());
   }
 
-  watch([userId, displayedMonth], () => void loadMonth(), { immediate: true });
+  watch([userId, accountId, displayedMonth], () => void loadMonth(), { immediate: true });
 
   return {
     displayedMonth,

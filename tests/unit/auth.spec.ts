@@ -39,7 +39,11 @@ const mockUnregisterPushNotifications = vi.fn();
 
 vi.mock('@/infrastructure/firebase/firebase', () => ({
   firebaseApp: { name: '[DEFAULT]' },
-  auth: { get currentUser() { return mockCurrentUser.value; } },
+  auth: {
+    get currentUser() {
+      return mockCurrentUser.value;
+    },
+  },
 }));
 
 vi.mock('@/infrastructure/firebase/firestore', () => ({
@@ -143,8 +147,6 @@ describe('Auth module', () => {
         uid: 'google-1',
         displayName: 'Google Trader',
         email: 'google@example.com',
-        currency: 'USD',
-        initialCapital: 0,
         createdAt: 'SERVER_TIMESTAMP',
         updatedAt: 'SERVER_TIMESTAMP',
       },
@@ -171,8 +173,6 @@ describe('Auth module', () => {
         uid: 'user-42',
         displayName: 'Alice Trader',
         email: 'alice@example.com',
-        currency: 'USD',
-        initialCapital: 0,
         createdAt: 'SERVER_TIMESTAMP',
         updatedAt: 'SERVER_TIMESTAMP',
       },
@@ -195,8 +195,6 @@ describe('Auth module', () => {
         uid: 'google-1',
         displayName: 'Google Trader',
         email: 'google@example.com',
-        currency: 'USD',
-        initialCapital: 0,
         createdAt: 'SERVER_TIMESTAMP',
         updatedAt: 'SERVER_TIMESTAMP',
       },

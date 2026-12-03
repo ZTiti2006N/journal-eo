@@ -3,7 +3,7 @@
     <AppHeader title="Mes transactions">
       <template #actions>
         <ion-button :disabled="loading" @click="refreshTrades(true)">Actualiser</ion-button>
-        <ion-button router-link="/trades/new">+ Ajouter</ion-button>
+        <ion-button :router-link="accountPath('trades/new')">+ Ajouter</ion-button>
       </template>
     </AppHeader>
 
@@ -105,7 +105,7 @@
         <div v-else-if="trades.length === 0" class="state-box">
           <h2>Aucune transaction trouvée</h2>
           <p>Essayez de modifier les filtres ou ajoutez votre premier trade.</p>
-          <ion-button router-link="/trades/new" expand="block">Ajouter une transaction</ion-button>
+          <ion-button :router-link="accountPath('trades/new')" expand="block">Ajouter une transaction</ion-button>
         </div>
 
         <template v-else>
@@ -118,7 +118,13 @@
             <ion-spinner v-if="loading" name="crescent" />
           </div>
           <div class="trades-list">
-            <TradeCard v-for="trade in trades" :key="trade.id" :trade="trade" @select="openTrade" />
+            <TradeCard
+              v-for="trade in trades"
+              :key="trade.id"
+              :trade="trade"
+              :currency="currency"
+              @select="openTrade"
+            />
           </div>
 
           <p v-if="errorMessage" class="error-text" role="alert">{{ errorMessage }}</p>
@@ -136,16 +142,17 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { IonButton, IonContent, IonPage, IonSpinner, onIonViewWillEnter } from '@ionic/vue';
 import { Timestamp } from 'firebase/firestore';
 import type { DocumentData, QueryDocumentSnapshot } from 'firebase/firestore';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 
 import AppHeader from '@/components/shared/AppHeader.vue';
 import TradeCard from '@/components/trades/TradeCard.vue';
 import { useAuth } from '@/composables/auth/useAuth';
-import { getUserTradesPage, invalidateTradeHistoryCache } from '@/services/trades/tradeService';
+import { getTradingAccountTradesPage, invalidateTradeHistoryCache } from '@/services/trades/tradeService';
+import { getTradingAccount } from '@/services/tradingAccountService';
 import type {
   TradeDirection,
   TradeHistoryFilters,
@@ -156,9 +163,13 @@ import type {
 } from '@/types/trades/trade.types';
 
 const router = useRouter();
+const route = useRoute();
 const { user } = useAuth();
+const accountId = computed(() => (typeof route.params.accountId === 'string' ? route.params.accountId : ''));
 
 const trades = ref<TradeRecord[]>([]);
+const currency = ref('USD');
+let currencyAccountId = '';
 const loading = ref(false);
 const loadingMore = ref(false);
 const errorMessage = ref('');
@@ -243,6 +254,9 @@ function getFilters(): TradeHistoryFilters | null {
 }
 
 function getLoadErrorMessage(error: unknown): string {
+  if (error instanceof Error && error.message === 'trading-accounts/not-found') {
+    return 'Sous-compte introuvable.';
+  }
   const code = error && typeof error === 'object' && 'code' in error ? String(error.code) : '';
   if (code === 'failed-precondition') {
     return 'Un index Firestore est requis pour ces filtres. Déployez firestore.indexes.json puis réessayez.';
@@ -257,11 +271,12 @@ async function loadFirstPage(version: number): Promise<void> {
   }
 
   const uid = user.value?.uid;
-  if (!uid) {
+  const tradingAccountId = accountId.value;
+  if (!uid || !tradingAccountId) {
     trades.value = [];
     hasMore.value = false;
     cursor.value = null;
-    errorMessage.value = 'Utilisateur non authentifié.';
+    errorMessage.value = uid ? 'Sous-compte introuvable.' : 'Utilisateur non authentifié.';
     return;
   }
 
@@ -273,7 +288,19 @@ async function loadFirstPage(version: number): Promise<void> {
   hasMore.value = false;
 
   try {
-    const page = await getUserTradesPage(uid, filters);
+    const accountCacheKey = `${uid}:${tradingAccountId}`;
+    if (currencyAccountId !== accountCacheKey) {
+      const account = await getTradingAccount(uid, tradingAccountId);
+      if (version !== requestVersion) {
+        return;
+      }
+      if (!account) {
+        throw new Error('trading-accounts/not-found');
+      }
+      currency.value = account.currency;
+      currencyAccountId = accountCacheKey;
+    }
+    const page = await getTradingAccountTradesPage(uid, tradingAccountId, filters);
     if (version !== requestVersion) {
       return;
     }
@@ -305,17 +332,27 @@ function refreshTrades(force = false): void {
 
 async function loadMore(): Promise<void> {
   const uid = user.value?.uid;
+  const tradingAccountId = accountId.value;
   const nextCursor = cursor.value;
   const filters = getFilters();
   const version = requestVersion;
-  if (!uid || !nextCursor || !hasMore.value || loading.value || loadingMore.value || filterDebounce || !filters) {
+  if (
+    !uid ||
+    !tradingAccountId ||
+    !nextCursor ||
+    !hasMore.value ||
+    loading.value ||
+    loadingMore.value ||
+    filterDebounce ||
+    !filters
+  ) {
     return;
   }
 
   loadingMore.value = true;
   errorMessage.value = '';
   try {
-    const page = await getUserTradesPage(uid, filters, nextCursor);
+    const page = await getTradingAccountTradesPage(uid, tradingAccountId, filters, nextCursor);
     if (version !== requestVersion) {
       return;
     }
@@ -346,7 +383,11 @@ function clearFilters(): void {
 }
 
 function openTrade(id: string) {
-  router.push(`/trades/${id}`);
+  router.push(accountPath(`trades/${encodeURIComponent(id)}`));
+}
+
+function accountPath(path: string): string {
+  return `/accounts/${encodeURIComponent(accountId.value)}/${path}`;
 }
 
 watch(
@@ -360,6 +401,7 @@ watch(
     customEndDate,
     sortBy,
     sortDirection,
+    accountId,
   ],
   () => {
     requestVersion += 1;

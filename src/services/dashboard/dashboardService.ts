@@ -1,6 +1,5 @@
-import { collection, doc, getDoc, getDocs, orderBy, query } from 'firebase/firestore';
-
-import { db } from '@/infrastructure/firebase/firestore';
+import { getTradingAccount } from '@/services/tradingAccountService';
+import { getTradingAccountTrades } from '@/services/trades/tradeService';
 import type {
   CustomDateRange,
   DashboardMetrics,
@@ -8,8 +7,6 @@ import type {
   DashboardTrade,
   EquityPoint,
 } from '@/types/dashboard/dashboard.types';
-import type { UserProfile } from '@/types/profile.types';
-import type { TradeDocument } from '@/types/trade.types';
 
 function toDate(value: unknown): Date | null {
   if (!value) {
@@ -202,31 +199,22 @@ export function computeDashboardMetrics(
   };
 }
 
-export async function fetchUserDashboardData(uid: string): Promise<{
+export async function fetchTradingAccountDashboardData(uid: string, accountId: string): Promise<{
   initialCapital: number;
   currency: string;
   trades: DashboardTrade[];
 }> {
-  if (!db) {
-    throw new Error('firebase/not-configured');
+  const [account, trades] = await Promise.all([
+    getTradingAccount(uid, accountId),
+    getTradingAccountTrades(uid, accountId),
+  ]);
+  if (!account) {
+    throw new Error('trading-accounts/not-found');
   }
 
-  const [userSnapshot, tradesSnapshot] = await Promise.all([
-    getDoc(doc(db, 'users', uid)),
-    getDocs(query(collection(db, 'users', uid, 'trades'), orderBy('openedAt', 'desc'))),
-  ]);
-  const profile = userSnapshot.exists() ? (userSnapshot.data() as Partial<UserProfile>) : null;
-  const initialCapital = typeof profile?.initialCapital === 'number' ? profile.initialCapital : 0;
-  const currency = typeof profile?.currency === 'string' && profile.currency ? profile.currency : 'USD';
-
-  const trades: DashboardTrade[] = tradesSnapshot.docs.map((tradeDoc) => ({
-    id: tradeDoc.id,
-    ...(tradeDoc.data() as TradeDocument),
-  }));
-
   return {
-    initialCapital,
-    currency,
+    initialCapital: account.initialCapital,
+    currency: account.currency,
     trades,
   };
 }

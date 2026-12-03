@@ -57,7 +57,7 @@ async function reauthenticateUser(user: User, currentPassword?: string): Promise
 
 export async function saveProfileDetails(
   user: User,
-  changes: Pick<UserDocument, 'displayName' | 'initialCapital' | 'currency'>,
+  changes: Pick<UserDocument, 'displayName'>,
 ): Promise<void> {
   await updateUserDocument(user.uid, changes);
   try {

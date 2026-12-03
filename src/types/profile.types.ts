@@ -6,8 +6,6 @@ export interface UserProfile {
   uid: string;
   displayName: string;
   email: string;
-  initialCapital: number;
-  currency: 'USD' | 'EUR' | 'GBP' | 'MGA';
   photoURL?: string | null;
   photoPublicId?: string;
   photoCleanupPending?: CloudinaryProfilePhotoReference[];

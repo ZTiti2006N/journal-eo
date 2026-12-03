@@ -4,15 +4,20 @@ import { updateTradeImages } from '@/services/trades/tradeService';
 import type { TradeImage } from '@/types/trades/trade.types';
 
 const mocks = vi.hoisted(() => ({
-  updateDoc: vi.fn(),
+  doc: vi.fn((_firestore: unknown, ...parts: string[]) => ({ path: parts.join('/') })),
+  runTransaction: vi.fn(),
+  serverTimestamp: vi.fn(() => 'SERVER_TIMESTAMP'),
+  transactionGet: vi.fn(),
+  transactionUpdate: vi.fn(),
 }));
 
 vi.mock('firebase/firestore', async (importOriginal) => {
   const firestore = await importOriginal();
   return {
     ...firestore,
-    doc: vi.fn((_firestore: unknown, ...parts: unknown[]) => parts.join('/')),
-    updateDoc: mocks.updateDoc,
+    doc: mocks.doc,
+    runTransaction: mocks.runTransaction,
+    serverTimestamp: mocks.serverTimestamp,
   };
 });
 
@@ -21,6 +26,16 @@ vi.mock('@/infrastructure/firebase/firestore', () => ({ db: {} }));
 describe('trade image references', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mocks.runTransaction.mockImplementation(async (_firestore: unknown, callback: (transaction: unknown) => unknown) =>
+      callback({
+        get: mocks.transactionGet,
+        update: mocks.transactionUpdate,
+      }),
+    );
+    mocks.transactionGet.mockResolvedValue({
+      exists: () => true,
+      data: () => ({ userId: 'user-1', accountId: 'account-1' }),
+    });
   });
 
   test('stores image URLs and Cloudinary IDs as aligned fields', async () => {
@@ -35,10 +50,10 @@ describe('trade image references', () => {
       },
     ];
 
-    await updateTradeImages('user-1', 'trade-1', images);
+    await updateTradeImages('user-1', 'account-1', 'trade-1', images);
 
-    expect(mocks.updateDoc).toHaveBeenCalledWith(
-      'users/user-1/trades/trade-1',
+    expect(mocks.transactionUpdate).toHaveBeenCalledWith(
+      { path: 'trades/trade-1' },
       expect.objectContaining({
         imageUrls: images.map((image) => image.secureUrl),
         imagePublicIds: images.map((image) => image.publicId),
@@ -47,10 +62,10 @@ describe('trade image references', () => {
   });
 
   test('clears both reference lists when removing all images', async () => {
-    await updateTradeImages('user-1', 'trade-1', []);
+    await updateTradeImages('user-1', 'account-1', 'trade-1', []);
 
-    expect(mocks.updateDoc).toHaveBeenCalledWith(
-      'users/user-1/trades/trade-1',
+    expect(mocks.transactionUpdate).toHaveBeenCalledWith(
+      { path: 'trades/trade-1' },
       expect.objectContaining({ imageUrls: [], imagePublicIds: [] }),
     );
   });
