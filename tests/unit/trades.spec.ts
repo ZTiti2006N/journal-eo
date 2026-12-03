@@ -1,9 +1,11 @@
 import { mount } from '@vue/test-utils';
+import { Timestamp } from 'firebase/firestore';
 import { describe, expect, test, vi } from 'vitest';
 
 import TradeForm from '@/components/trades/TradeForm.vue';
 import TradeTypeSelector from '@/components/trades/TradeTypeSelector.vue';
 import { estimateTradeProfit } from '@/services/trades/tradeService';
+import type { TradeRecord } from '@/types/trades/trade.types';
 
 vi.mock('@/infrastructure/firebase/firestore', () => ({
   db: null,
@@ -72,6 +74,38 @@ describe('Trades module', () => {
       lotSize: 0.1,
       profit: 0,
       result: 'OPEN',
+    });
+  });
+
+  test('TradeForm preserves existing image URLs and aligned Cloudinary IDs when editing', async () => {
+    const timestamp = Timestamp.fromDate(new Date('2026-01-01T10:00:00'));
+    const trade: TradeRecord = {
+      id: 'trade-1',
+      symbol: 'EURUSD',
+      type: 'BUY',
+      entryPrice: 1.1,
+      exitPrice: null,
+      stopLoss: null,
+      takeProfit: null,
+      lotSize: 0.1,
+      profit: 0,
+      result: 'OPEN',
+      strategy: '',
+      note: '',
+      imageUrls: ['https://res.cloudinary.com/qogu1gsv/image/upload/v1/trades/chart.png'],
+      imagePublicIds: ['trades/chart'],
+      openedAt: timestamp,
+      closedAt: null,
+      createdAt: timestamp,
+      updatedAt: timestamp,
+    };
+    const wrapper = mount(TradeForm, { props: { initialTrade: trade } });
+
+    await wrapper.find('form').trigger('submit');
+
+    expect(wrapper.emitted('submit')?.[0]?.[0]).toMatchObject({
+      imageUrls: trade.imageUrls,
+      imagePublicIds: trade.imagePublicIds,
     });
   });
 });

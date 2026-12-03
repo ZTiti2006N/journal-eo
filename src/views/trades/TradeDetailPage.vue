@@ -32,17 +32,31 @@
                 <TradeResultBadge :result="trade.result" />
               </div>
               <p class="profit-value" :class="profitClass">
-                {{ trade.result === 'OPEN' ? 'Position ouverte' : `${trade.profit >= 0 ? '+' : ''}${trade.profit} USD` }}
+                {{
+                  trade.result === 'OPEN' ? 'Position ouverte' : `${trade.profit >= 0 ? '+' : ''}${trade.profit} USD`
+                }}
               </p>
             </div>
 
             <div class="specs-grid">
-              <div><span>Entrée</span><strong>{{ trade.entryPrice }}</strong></div>
-              <div><span>Sortie</span><strong>{{ trade.exitPrice ?? '—' }}</strong></div>
-              <div><span>Stop Loss</span><strong>{{ trade.stopLoss ?? '—' }}</strong></div>
-              <div><span>Take Profit</span><strong>{{ trade.takeProfit ?? '—' }}</strong></div>
-              <div><span>Lots</span><strong>{{ trade.lotSize }}</strong></div>
-              <div><span>Stratégie</span><strong>{{ trade.strategy || '—' }}</strong></div>
+              <div>
+                <span>Entrée</span><strong>{{ trade.entryPrice }}</strong>
+              </div>
+              <div>
+                <span>Sortie</span><strong>{{ trade.exitPrice ?? '—' }}</strong>
+              </div>
+              <div>
+                <span>Stop Loss</span><strong>{{ trade.stopLoss ?? '—' }}</strong>
+              </div>
+              <div>
+                <span>Take Profit</span><strong>{{ trade.takeProfit ?? '—' }}</strong>
+              </div>
+              <div>
+                <span>Lots</span><strong>{{ trade.lotSize }}</strong>
+              </div>
+              <div>
+                <span>Stratégie</span><strong>{{ trade.strategy || '—' }}</strong>
+              </div>
             </div>
           </section>
 
@@ -80,10 +94,18 @@
 
           <section class="detail-card">
             <h2>Captures</h2>
-            <TradeImageGallery :images="trade.imageUrls" />
+            <p v-if="imageError" class="error-text" role="alert">{{ imageError }}</p>
+            <TradeImageGallery
+              :images="tradeImages"
+              :editable="true"
+              :deleting-url="removingImageUrl"
+              :deleting-all="deletingAllImages"
+              @remove="handleRemoveImage"
+              @remove-all="handleRemoveAllImages"
+            />
           </section>
 
-          <ion-button expand="block" color="danger" fill="outline" @click="showDeleteModal = true">
+          <ion-button expand="block" color="danger" fill="outline" @click="openDeleteModal">
             Supprimer la transaction
           </ion-button>
         </template>
@@ -92,6 +114,7 @@
       <TradeConfirmationModal
         :is-open="showDeleteModal"
         :loading="deleting"
+        :message="deleteError || deleteConfirmationMessage"
         @cancel="showDeleteModal = false"
         @confirm="handleDelete"
       />
@@ -118,7 +141,13 @@ import TradeConfirmationModal from '@/components/trades/TradeConfirmationModal.v
 import TradeImageGallery from '@/components/trades/TradeImageGallery.vue';
 import TradeResultBadge from '@/components/trades/TradeResultBadge.vue';
 import { useAuth } from '@/composables/auth/useAuth';
-import { closeTrade, deleteTrade, getTradeById } from '@/services/trades/tradeService';
+import {
+  closeTrade,
+  deleteTrade,
+  getTradeById,
+  getTradeImages,
+  updateTradeImages,
+} from '@/services/trades/tradeService';
 import type { TradeRecord, TradeResult } from '@/types/trades/trade.types';
 
 const route = useRoute();
@@ -135,9 +164,25 @@ const closeProfit = ref('0');
 const closeResult = ref<Exclude<TradeResult, 'OPEN'>>('WIN');
 const closeError = ref('');
 const closing = ref(false);
+const imageError = ref('');
+const removingImageUrl = ref<string | null>(null);
+const deletingAllImages = ref(false);
 
 const showDeleteModal = ref(false);
 const deleting = ref(false);
+const deleteError = ref('');
+
+const tradeImages = computed(() => (trade.value ? getTradeImages(trade.value) : []));
+const deleteConfirmationMessage = computed(() =>
+  tradeImages.value.length
+    ? 'Le trade et ses références seront supprimés. Les fichiers déjà envoyés resteront dans Cloudinary.'
+    : 'Cette action est irréversible. Voulez-vous vraiment supprimer ce trade ?',
+);
+
+function openDeleteModal(): void {
+  deleteError.value = '';
+  showDeleteModal.value = true;
+}
 
 const profitClass = computed(() => {
   if (!trade.value || trade.value.result === 'OPEN') {
@@ -201,20 +246,74 @@ async function handleCloseTrade() {
   }
 }
 
+async function handleRemoveImage(secureUrl: string) {
+  const uid = user.value?.uid;
+  const currentTrade = trade.value;
+  if (
+    !uid ||
+    !currentTrade ||
+    removingImageUrl.value !== null ||
+    !getTradeImages(currentTrade).some((image) => image.secureUrl === secureUrl)
+  ) {
+    return;
+  }
+
+  imageError.value = '';
+  removingImageUrl.value = secureUrl;
+  try {
+    const remainingImages = getTradeImages(currentTrade).filter((image) => image.secureUrl !== secureUrl);
+    await updateTradeImages(uid, currentTrade.id, remainingImages);
+    await loadTrade();
+  } catch (error) {
+    const code = error && typeof error === 'object' && 'code' in error ? String(error.code) : '';
+    imageError.value = code
+      ? `Impossible de retirer cette capture du trade (${code}).`
+      : 'Impossible de retirer cette capture du trade.';
+  } finally {
+    removingImageUrl.value = null;
+  }
+}
+
+async function handleRemoveAllImages() {
+  const uid = user.value?.uid;
+  const currentTrade = trade.value;
+  if (!uid || !currentTrade || deletingAllImages.value) {
+    return;
+  }
+
+  imageError.value = '';
+  deletingAllImages.value = true;
+  try {
+    await updateTradeImages(uid, currentTrade.id, []);
+    await loadTrade();
+  } catch (error) {
+    const code = error && typeof error === 'object' && 'code' in error ? String(error.code) : '';
+    imageError.value = code
+      ? `Impossible de retirer les références des captures (${code}).`
+      : 'Impossible de retirer les références des captures.';
+  } finally {
+    deletingAllImages.value = false;
+  }
+}
+
 async function handleDelete() {
   const uid = user.value?.uid;
   if (!uid || !trade.value) {
     return;
   }
 
+  if (deleting.value) {
+    return;
+  }
   deleting.value = true;
+  deleteError.value = '';
   try {
     await deleteTrade(uid, trade.value.id);
     showDeleteModal.value = false;
     await router.replace('/trades');
-  } catch {
-    errorMessage.value = 'Impossible de supprimer la transaction.';
-    showDeleteModal.value = false;
+  } catch (error) {
+    const code = error && typeof error === 'object' && 'code' in error ? String(error.code) : '';
+    deleteError.value = code ? `Impossible de supprimer le trade (${code}).` : 'Impossible de supprimer le trade.';
   } finally {
     deleting.value = false;
   }

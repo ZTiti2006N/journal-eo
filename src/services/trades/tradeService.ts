@@ -28,6 +28,7 @@ import type {
   TradeInput,
   TradeRecord,
   TradeResult,
+  TradeImage,
 } from '@/types/trades/trade.types';
 
 export const TRADE_HISTORY_PAGE_SIZE = 20;
@@ -66,6 +67,26 @@ function requireDb() {
     throw new Error('firebase/not-configured');
   }
   return db;
+}
+
+export function getTradeImages(trade: Pick<TradeInput, 'imageUrls' | 'imagePublicIds'>): TradeImage[] {
+  if (!Array.isArray(trade.imageUrls)) {
+    throw new Error('trades/images-invalid');
+  }
+  const imagePublicIds = Array.isArray(trade.imagePublicIds) ? trade.imagePublicIds : [];
+  return trade.imageUrls.map((secureUrl, index) => {
+    if (typeof secureUrl !== 'string') {
+      throw new Error('trades/images-invalid');
+    }
+    const publicId = imagePublicIds[index];
+    if (typeof publicId !== 'string' && publicId !== null && publicId !== undefined) {
+      throw new Error('trades/images-invalid');
+    }
+    return {
+      secureUrl,
+      publicId: typeof publicId === 'string' ? publicId : null,
+    };
+  });
 }
 
 export async function getUserTrades(uid: string): Promise<TradeRecord[]> {
@@ -151,7 +172,6 @@ export async function createTrade(uid: string, input: TradeInput): Promise<strin
   const firestore = requireDb();
   const timestamp = serverTimestamp();
   const normalizedProfit = input.result === 'OPEN' ? 0 : input.profit;
-
   const docRef = await addDoc(collection(firestore, 'users', uid, 'trades'), {
     ...input,
     symbol: input.symbol.trim().toUpperCase(),
@@ -167,12 +187,20 @@ export async function createTrade(uid: string, input: TradeInput): Promise<strin
 export async function updateTrade(uid: string, tradeId: string, input: TradeInput): Promise<void> {
   const firestore = requireDb();
   const normalizedProfit = input.result === 'OPEN' ? 0 : input.profit;
-
   await updateDoc(doc(firestore, 'users', uid, 'trades', tradeId), {
     ...input,
     symbol: input.symbol.trim().toUpperCase(),
     profit: normalizedProfit,
     closedAt: input.result === 'OPEN' ? null : (input.closedAt ?? Timestamp.now()),
+    updatedAt: serverTimestamp(),
+  });
+}
+
+export async function updateTradeImages(uid: string, tradeId: string, images: TradeImage[]): Promise<void> {
+  const firestore = requireDb();
+  await updateDoc(doc(firestore, 'users', uid, 'trades', tradeId), {
+    imageUrls: images.map((image) => image.secureUrl),
+    imagePublicIds: images.map((image) => image.publicId),
     updatedAt: serverTimestamp(),
   });
 }

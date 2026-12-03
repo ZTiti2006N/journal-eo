@@ -34,7 +34,7 @@ service cloud.firestore {
         ])
         && data.keys().hasOnly([
           'symbol', 'type', 'entryPrice', 'exitPrice', 'stopLoss', 'takeProfit',
-          'lotSize', 'profit', 'result', 'strategy', 'note', 'imageUrls',
+          'lotSize', 'profit', 'result', 'strategy', 'note', 'imageUrls', 'imagePublicIds',
           'openedAt', 'closedAt', 'createdAt', 'updatedAt'
         ])
         && data.symbol is string
@@ -53,6 +53,9 @@ service cloud.firestore {
         && data.note is string
         && data.imageUrls is list
         && data.imageUrls.size() <= 10
+        && (!('imagePublicIds' in data)
+          || (data.imagePublicIds is list
+            && data.imagePublicIds.size() == data.imageUrls.size()))
         && data.openedAt is timestamp
         && (data.closedAt == null || data.closedAt is timestamp)
         && data.createdAt is timestamp

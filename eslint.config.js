@@ -7,7 +7,16 @@ import globals from 'globals';
 export default [
   ...defineConfigWithVueTs(
     {
-      ignores: ['dist/**', 'android/**', 'ios/**', 'playwright-report/**', 'test-results/**', 'blob-report/**'],
+      ignores: [
+        'dist/**',
+        'android/**',
+        'ios/**',
+        'playwright-report/**',
+        'test-results/**',
+        'blob-report/**',
+        'functions/lib/**',
+        'functions/node_modules/**',
+      ],
     },
     js.configs.recommended,
     pluginVue.configs['flat/essential'],
