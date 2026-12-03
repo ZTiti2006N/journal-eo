@@ -14,6 +14,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "1026993443964-iu8pueiao0euetqnrntomj0f7fcc5hkj.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.journaltrading.app",
+            "certificate_hash": "9e9a0567d93c3e1630b3f4546fd55c922d95af80"
+          }
+        },
+        {
           "client_id": "1026993443964-nb59o0udsi450i7l1b9cam2enms3dqfg.apps.googleusercontent.com",
           "client_type": 3
         }
