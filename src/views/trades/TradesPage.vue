@@ -1,14 +1,11 @@
 <template>
   <ion-page>
-    <ion-header>
-      <ion-toolbar>
-        <ion-title>Mes transactions</ion-title>
-        <ion-buttons slot="end">
-          <ion-button :disabled="loading" @click="refreshTrades">Actualiser</ion-button>
-          <ion-button router-link="/trades/new">+ Ajouter</ion-button>
-        </ion-buttons>
-      </ion-toolbar>
-    </ion-header>
+    <AppHeader title="Mes transactions">
+      <template #actions>
+        <ion-button :disabled="loading" @click="refreshTrades(true)">Actualiser</ion-button>
+        <ion-button router-link="/trades/new">+ Ajouter</ion-button>
+      </template>
+    </AppHeader>
 
     <ion-content class="ion-padding trades-content">
       <div class="trades-container">
@@ -102,7 +99,7 @@
 
         <div v-else-if="errorMessage && trades.length === 0" class="state-box error-box" role="alert">
           <p>{{ errorMessage }}</p>
-          <ion-button size="small" @click="refreshTrades">Réessayer</ion-button>
+          <ion-button size="small" @click="refreshTrades(true)">Réessayer</ion-button>
         </div>
 
         <div v-else-if="trades.length === 0" class="state-box">
@@ -140,24 +137,15 @@
 
 <script setup lang="ts">
 import { onBeforeUnmount, ref, watch } from 'vue';
-import {
-  IonButton,
-  IonButtons,
-  IonContent,
-  IonHeader,
-  IonPage,
-  IonSpinner,
-  IonTitle,
-  IonToolbar,
-  onIonViewWillEnter,
-} from '@ionic/vue';
+import { IonButton, IonContent, IonPage, IonSpinner, onIonViewWillEnter } from '@ionic/vue';
 import { Timestamp } from 'firebase/firestore';
 import type { DocumentData, QueryDocumentSnapshot } from 'firebase/firestore';
 import { useRouter } from 'vue-router';
 
+import AppHeader from '@/components/shared/AppHeader.vue';
 import TradeCard from '@/components/trades/TradeCard.vue';
 import { useAuth } from '@/composables/auth/useAuth';
-import { getUserTradesPage } from '@/services/trades/tradeService';
+import { getUserTradesPage, invalidateTradeHistoryCache } from '@/services/trades/tradeService';
 import type {
   TradeDirection,
   TradeHistoryFilters,
@@ -303,10 +291,13 @@ async function loadFirstPage(version: number): Promise<void> {
   }
 }
 
-function refreshTrades(): void {
+function refreshTrades(force = false): void {
   if (filterDebounce) {
     clearTimeout(filterDebounce);
     filterDebounce = undefined;
+  }
+  if (force && user.value?.uid) {
+    invalidateTradeHistoryCache(user.value.uid);
   }
   requestVersion += 1;
   void loadFirstPage(requestVersion);

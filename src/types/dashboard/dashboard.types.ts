@@ -26,6 +26,7 @@ export interface DashboardMetrics {
   netProfit: number;
   winRate: number;
   closedTradesCount: number;
+  decisiveTradesCount: number;
   winningTradesCount: number;
   losingTradesCount: number;
   breakEvenTradesCount: number;

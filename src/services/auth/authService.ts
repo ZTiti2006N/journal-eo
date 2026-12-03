@@ -92,11 +92,19 @@ export async function loginWithGoogle(): Promise<User> {
 
 export async function logout(): Promise<void> {
   const firebaseAuth = requireAuth();
-  await stopPushNotificationListeners();
+  try {
+    await stopPushNotificationListeners();
+  } catch (error) {
+    console.error('Unable to stop push notification listeners during logout.', error);
+  }
 
   const uid = firebaseAuth.currentUser?.uid;
   if (uid && Capacitor.getPlatform() === 'android') {
-    await deletePushDeviceToken(uid);
+    try {
+      await deletePushDeviceToken(uid);
+    } catch (error) {
+      console.error('Unable to delete the Android push token during logout.', error);
+    }
     try {
       await unregisterPushNotifications();
     } catch (error) {

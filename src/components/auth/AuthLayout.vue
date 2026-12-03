@@ -17,15 +17,18 @@ import AuthHeader from '@/components/auth/AuthHeader.vue';
 
 <style scoped>
 .custom-background {
-  --background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
-  color: white;
+  --background: var(--jt-background);
+  color: var(--jt-text-primary);
 }
 
 .auth-wrapper {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: center;
+  gap: 24px;
+  width: min(100%, 480px);
   min-height: 100%;
-  padding: 20px;
+  margin: 0 auto;
+  padding: 24px 20px;
 }
 </style>

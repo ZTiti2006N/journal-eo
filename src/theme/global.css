@@ -1,18 +1,41 @@
 html,
 body,
 #app {
+  width: 100%;
   min-height: 100%;
 }
 
 body {
-  font-family:
-    Inter,
-    -apple-system,
-    BlinkMacSystemFont,
-    'Segoe UI',
-    sans-serif;
+  background: var(--jt-background);
+  color: var(--jt-text-primary);
+  font-family: var(--jt-font-family);
+  font-size: 15px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+ion-app {
+  background: var(--jt-background);
+  color: var(--jt-text-primary);
 }
 
 ion-content {
-  --background: #0b1120;
+  --background: var(--jt-background);
+  --color: var(--jt-text-primary);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+::selection {
+  background: var(--jt-accent-soft);
+  color: var(--jt-text-primary);
+}
+
+.jt-numeric {
+  font-variant-numeric: tabular-nums;
 }

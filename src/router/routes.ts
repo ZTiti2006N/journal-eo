@@ -1,17 +1,18 @@
 import type { RouteRecordRaw } from 'vue-router';
 
-import AddTradePage from '@/views/trades/AddTradePage.vue';
-import DashboardPage from '@/views/dashboard/DashboardPage.vue';
-import EditTradePage from '@/views/trades/EditTradePage.vue';
+import MainLayout from '@/components/shared/MainLayout.vue';
 import ForgotPasswordPage from '@/views/auth/ForgotPasswordPage.vue';
 import LoginPage from '@/views/auth/LoginPage.vue';
+import RegisterPage from '@/views/auth/RegisterPage.vue';
+import TradingCalendarPage from '@/views/calendar/TradingCalendarPage.vue';
+import DashboardPage from '@/views/dashboard/DashboardPage.vue';
 import NotificationsPage from '@/views/notifications/NotificationsPage.vue';
 import ProfilePage from '@/views/profile/ProfilePage.vue';
-import RegisterPage from '@/views/auth/RegisterPage.vue';
 import StatisticsPage from '@/views/statistics/StatisticsPage.vue';
+import AddTradePage from '@/views/trades/AddTradePage.vue';
+import EditTradePage from '@/views/trades/EditTradePage.vue';
 import TradeDetailPage from '@/views/trades/TradeDetailPage.vue';
 import TradesPage from '@/views/trades/TradesPage.vue';
-import MainLayout from '@/components/shared/MainLayout.vue';
 
 export const routes: RouteRecordRaw[] = [
   {
@@ -72,6 +73,12 @@ export const routes: RouteRecordRaw[] = [
         name: 'statistics',
         component: StatisticsPage,
         meta: { title: 'Statistiques', requiresAuth: true },
+      },
+      {
+        path: 'calendar',
+        name: 'calendar',
+        component: TradingCalendarPage,
+        meta: { title: 'Calendrier de trading', requiresAuth: true },
       },
       {
         path: 'notifications',

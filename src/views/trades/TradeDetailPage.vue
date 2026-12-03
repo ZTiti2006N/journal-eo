@@ -1,16 +1,13 @@
 <template>
   <ion-page>
-    <ion-header>
-      <ion-toolbar>
-        <ion-buttons slot="start">
-          <ion-back-button default-href="/trades" />
-        </ion-buttons>
-        <ion-title>{{ trade?.symbol ?? 'Détail du trade' }}</ion-title>
-        <ion-buttons v-if="trade" slot="end">
-          <ion-button :router-link="`/trades/${trade.id}/edit`">Modifier</ion-button>
-        </ion-buttons>
-      </ion-toolbar>
-    </ion-header>
+    <AppHeader :title="trade?.symbol ?? 'Détail du trade'">
+      <template #start>
+        <ion-back-button default-href="/trades" />
+      </template>
+      <template v-if="trade" #actions>
+        <ion-button :router-link="`/trades/${trade.id}/edit`">Modifier</ion-button>
+      </template>
+    </AppHeader>
 
     <ion-content class="ion-padding page-content">
       <div class="page-container">
@@ -124,19 +121,10 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
-import {
-  IonBackButton,
-  IonButton,
-  IonButtons,
-  IonContent,
-  IonHeader,
-  IonPage,
-  IonSpinner,
-  IonTitle,
-  IonToolbar,
-} from '@ionic/vue';
+import { IonBackButton, IonButton, IonContent, IonPage, IonSpinner } from '@ionic/vue';
 import { useRoute, useRouter } from 'vue-router';
 
+import AppHeader from '@/components/shared/AppHeader.vue';
 import TradeConfirmationModal from '@/components/trades/TradeConfirmationModal.vue';
 import TradeImageGallery from '@/components/trades/TradeImageGallery.vue';
 import TradeResultBadge from '@/components/trades/TradeResultBadge.vue';
@@ -148,6 +136,7 @@ import {
   getTradeImages,
   updateTradeImages,
 } from '@/services/trades/tradeService';
+import { isValidTradeOutcomeProfit } from '@/services/trades/tradeValidation';
 import type { TradeRecord, TradeResult } from '@/types/trades/trade.types';
 
 const route = useRoute();
@@ -220,13 +209,13 @@ async function handleCloseTrade() {
 
   closeError.value = '';
   const parsedProfit = Number(closeProfit.value);
-  if (Number.isNaN(parsedProfit)) {
-    closeError.value = 'Veuillez saisir un profit valide.';
+  if (!isValidTradeOutcomeProfit(closeResult.value, parsedProfit)) {
+    closeError.value = 'Le profit doit être positif pour un gain, négatif pour une perte et nul pour un break-even.';
     return;
   }
 
   const parsedExit = closeExitPrice.value.trim() ? Number(closeExitPrice.value) : null;
-  if (parsedExit !== null && (Number.isNaN(parsedExit) || parsedExit <= 0)) {
+  if (parsedExit !== null && (!Number.isFinite(parsedExit) || parsedExit <= 0)) {
     closeError.value = 'Le prix de sortie doit être positif.';
     return;
   }

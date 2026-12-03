@@ -1,11 +1,6 @@
 <template>
   <ion-page>
-    <ion-header>
-      <ion-toolbar>
-        <ion-title>Notifications</ion-title>
-        <ion-badge v-if="unreadCount > 0" slot="end" color="danger">{{ unreadCount }} non lue(s)</ion-badge>
-      </ion-toolbar>
-    </ion-header>
+    <AppHeader title="Notifications" :show-notifications="false" />
     <ion-content class="ion-padding page-content">
       <div class="page-container">
         <p v-if="errorMessage" class="message error-message" role="alert">{{ errorMessage }}</p>
@@ -72,9 +67,10 @@
 
 <script setup lang="ts">
 import { Capacitor } from '@capacitor/core';
-import { IonBadge, IonButton, IonContent, IonHeader, IonPage, IonSpinner, IonTitle, IonToolbar } from '@ionic/vue';
+import { IonButton, IonContent, IonPage, IonSpinner } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
+import AppHeader from '@/components/shared/AppHeader.vue';
 import NotificationList from '@/components/notifications/NotificationList.vue';
 import NotificationSettings from '@/components/notifications/NotificationSettings.vue';
 import { useAuth } from '@/composables/auth/useAuth';

@@ -2,13 +2,13 @@
   <section class="chart-card">
     <div class="chart-header">
       <div>
-        <h2>Courbe d'évolution du capital</h2>
-        <p>Progression cumulée sur les trades clôturés</p>
+        <h2>Évolution du capital</h2>
+        <p>Trades clôturés · {{ periodLabel }}</p>
       </div>
     </div>
 
-    <div v-if="points.length === 0" class="empty-chart">
-      <p>Aucun trade clôturé sur cette période pour tracer la courbe.</p>
+    <div v-if="points.length < 2" class="empty-chart">
+      <p>Ajoutez des trades clôturés pour afficher votre courbe de capital.</p>
     </div>
 
     <div v-else class="chart-wrapper">
@@ -21,7 +21,6 @@
 import {
   CategoryScale,
   Chart as ChartJS,
-  Filler,
   LinearScale,
   LineElement,
   PointElement,
@@ -33,44 +32,57 @@ import { Line } from 'vue-chartjs';
 
 import type { EquityPoint } from '@/types/dashboard/dashboard.types';
 
-ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Filler, Tooltip);
+ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Tooltip);
 
 const props = defineProps<{
   points: EquityPoint[];
   currency: string;
+  periodLabel: string;
 }>();
 
-const chartData = computed(() => ({
-  labels: props.points.map((point) => point.label),
-  datasets: [
-    {
-      label: 'Capital',
-      data: props.points.map((point) => point.equity),
-      borderColor: '#d4ff5a',
-      backgroundColor: 'rgba(212, 255, 90, 0.14)',
-      borderWidth: 2.5,
-      pointRadius: 3,
-      pointHoverRadius: 5,
-      pointBackgroundColor: '#d4ff5a',
-      fill: true,
-      tension: 0.32,
-    },
-  ],
-}));
+function themeColor(variable: string): string {
+  return getComputedStyle(document.documentElement).getPropertyValue(variable).trim();
+}
+
+const chartData = computed(() => {
+  const accent = themeColor('--jt-accent');
+  return {
+    labels: props.points.map((point) => point.label),
+    datasets: [
+      {
+        label: 'Capital',
+        data: props.points.map((point) => point.equity),
+        borderColor: accent,
+        backgroundColor: themeColor('--jt-accent-soft'),
+        borderWidth: 2.5,
+        pointRadius: 0,
+        pointHoverRadius: 4,
+        pointBackgroundColor: accent,
+        fill: true,
+        tension: 0.32,
+      },
+    ],
+  };
+});
 
 const chartOptions = computed<ChartOptions<'line'>>(() => ({
   responsive: true,
   maintainAspectRatio: false,
+  interaction: {
+    intersect: false,
+    mode: 'index',
+  },
   plugins: {
     legend: {
       display: false,
     },
     tooltip: {
-      backgroundColor: '#0f172a',
-      titleColor: '#f8fafc',
-      bodyColor: '#d4ff5a',
-      borderColor: 'rgba(255, 255, 255, 0.12)',
+      backgroundColor: themeColor('--jt-surface-elevated'),
+      titleColor: themeColor('--jt-text-primary'),
+      bodyColor: themeColor('--jt-accent'),
+      borderColor: themeColor('--jt-border'),
       borderWidth: 1,
+      padding: 10,
       callbacks: {
         label: (context) => {
           const value = typeof context.parsed.y === 'number' ? context.parsed.y : 0;
@@ -85,19 +97,27 @@ const chartOptions = computed<ChartOptions<'line'>>(() => ({
   scales: {
     x: {
       grid: {
-        color: 'rgba(255, 255, 255, 0.05)',
+        display: false,
+      },
+      border: {
+        display: false,
       },
       ticks: {
-        color: '#94a3b8',
-        maxTicksLimit: 6,
+        color: themeColor('--jt-text-muted'),
+        maxTicksLimit: 5,
+        maxRotation: 0,
       },
     },
     y: {
       grid: {
-        color: 'rgba(255, 255, 255, 0.06)',
+        color: themeColor('--jt-border'),
+      },
+      border: {
+        display: false,
       },
       ticks: {
-        color: '#94a3b8',
+        color: themeColor('--jt-text-muted'),
+        maxTicksLimit: 5,
       },
     },
   },
@@ -106,33 +126,51 @@ const chartOptions = computed<ChartOptions<'line'>>(() => ({
 
 <style scoped>
 .chart-card {
-  background: rgba(15, 23, 42, 0.85);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 16px;
-  padding: 16px;
+  padding: 18px;
+  border: 1px solid var(--jt-border);
+  border-radius: var(--jt-radius-xl);
+  background: var(--jt-surface);
 }
 
 .chart-header h2 {
   margin: 0;
-  font-size: 1rem;
-  font-weight: 700;
-  color: #f8fafc;
+  color: var(--jt-text-primary);
+  font-size: 0.98rem;
+  font-weight: 680;
 }
 
 .chart-header p {
-  margin: 4px 0 14px;
-  font-size: 0.8rem;
-  color: #94a3b8;
+  margin: 5px 0 16px;
+  color: var(--jt-text-muted);
+  font-size: 0.76rem;
 }
 
 .chart-wrapper {
-  height: 220px;
+  height: 210px;
 }
 
 .empty-chart {
-  padding: 28px 12px;
+  display: grid;
+  min-height: 150px;
+  place-items: center;
+  padding: 20px;
+  color: var(--jt-text-muted);
+  font-size: 0.82rem;
   text-align: center;
-  color: #94a3b8;
-  font-size: 0.88rem;
+}
+
+.empty-chart p {
+  max-width: 260px;
+  margin: 0;
+}
+
+@media (min-width: 700px) {
+  .chart-card {
+    padding: 22px;
+  }
+
+  .chart-wrapper {
+    height: 260px;
+  }
 }
 </style>

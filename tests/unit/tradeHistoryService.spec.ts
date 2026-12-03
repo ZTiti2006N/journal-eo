@@ -1,7 +1,11 @@
 import { Timestamp, type QueryDocumentSnapshot } from 'firebase/firestore';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
-import { getUserTradesPage, TRADE_HISTORY_PAGE_SIZE } from '@/services/trades/tradeService';
+import {
+  getUserTradesPage,
+  invalidateTradeHistoryCache,
+  TRADE_HISTORY_PAGE_SIZE,
+} from '@/services/trades/tradeService';
 import type { TradeHistoryFilters } from '@/types/trades/trade.types';
 
 const firestoreMocks = vi.hoisted(() => ({
@@ -48,6 +52,7 @@ vi.mock('firebase/firestore', async () => {
 describe('trade history query', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    invalidateTradeHistoryCache('user-1');
     firestoreMocks.collection.mockReturnValue({ path: 'users/user-1/trades' });
     firestoreMocks.where.mockImplementation((...args: unknown[]) => ({ kind: 'where', args }));
     firestoreMocks.orderBy.mockImplementation((...args: unknown[]) => ({ kind: 'orderBy', args }));
@@ -115,5 +120,39 @@ describe('trade history query', () => {
     expect(result.nextCursor).toBeNull();
     expect(firestoreMocks.orderBy).toHaveBeenNthCalledWith(1, 'openedAt', 'desc');
     expect(firestoreMocks.orderBy).toHaveBeenCalledTimes(1);
+  });
+
+  test('caches identical pages for 60 seconds and invalidates them after a trade mutation', async () => {
+    vi.useFakeTimers();
+    firestoreMocks.getDocs.mockResolvedValue({
+      docs: [{ id: 'trade-1', data: () => ({ symbol: 'EURUSD', imageUrls: [] }) }],
+    });
+    const filters: TradeHistoryFilters = {
+      symbolPrefix: '',
+      type: null,
+      result: null,
+      strategy: '',
+      startAt: null,
+      endAt: null,
+      sortBy: 'openedAt',
+      sortDirection: 'desc',
+    };
+
+    try {
+      const firstPage = await getUserTradesPage('user-1', filters);
+      const cachedPage = await getUserTradesPage('user-1', filters);
+      expect(firestoreMocks.getDocs).toHaveBeenCalledTimes(1);
+      expect(cachedPage.trades).toEqual(firstPage.trades);
+
+      await vi.advanceTimersByTimeAsync(60_001);
+      await getUserTradesPage('user-1', filters);
+      expect(firestoreMocks.getDocs).toHaveBeenCalledTimes(2);
+
+      invalidateTradeHistoryCache('user-1');
+      await getUserTradesPage('user-1', filters);
+      expect(firestoreMocks.getDocs).toHaveBeenCalledTimes(3);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

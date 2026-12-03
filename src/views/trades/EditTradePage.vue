@@ -1,13 +1,10 @@
 <template>
   <ion-page>
-    <ion-header>
-      <ion-toolbar>
-        <ion-buttons slot="start">
-          <ion-back-button :default-href="`/trades/${tradeId}`" />
-        </ion-buttons>
-        <ion-title>Modifier la transaction</ion-title>
-      </ion-toolbar>
-    </ion-header>
+    <AppHeader title="Modifier la transaction">
+      <template #start>
+        <ion-back-button :default-href="`/trades/${tradeId}`" />
+      </template>
+    </AppHeader>
 
     <ion-content class="ion-padding page-content">
       <div class="page-container">
@@ -29,18 +26,10 @@
 
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
-import {
-  IonBackButton,
-  IonButtons,
-  IonContent,
-  IonHeader,
-  IonPage,
-  IonSpinner,
-  IonTitle,
-  IonToolbar,
-} from '@ionic/vue';
+import { IonBackButton, IonContent, IonPage, IonSpinner } from '@ionic/vue';
 import { useRoute, useRouter } from 'vue-router';
 
+import AppHeader from '@/components/shared/AppHeader.vue';
 import TradeForm from '@/components/trades/TradeForm.vue';
 import { useAuth } from '@/composables/auth/useAuth';
 import { getTradeById, updateTrade } from '@/services/trades/tradeService';

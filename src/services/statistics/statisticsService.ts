@@ -55,7 +55,7 @@ function formatMonth(date: Date): string {
 }
 
 function classifyTrade(trade: TradeRecord): 'WIN' | 'LOSS' | null {
-  if (trade.result === 'BREAK_EVEN' || trade.profit === 0) {
+  if (trade.profit === 0) {
     return null;
   }
   if (trade.profit > 0) {
@@ -69,6 +69,41 @@ function classifyTrade(trade: TradeRecord): 'WIN' | 'LOSS' | null {
 
 function sumProfit(trades: TradeRecord[]): number {
   return trades.reduce((sum, trade) => sum + trade.profit, 0);
+}
+
+export interface RealizedTradeSummary {
+  trades: TradeRecord[];
+  wins: TradeRecord[];
+  losses: TradeRecord[];
+  breakEvens: TradeRecord[];
+  netProfit: number;
+  winRate: number | null;
+}
+
+export function summarizeRealizedTrades(sourceTrades: TradeRecord[]): RealizedTradeSummary {
+  const trades = sourceTrades.filter((trade) => trade.result !== 'OPEN');
+  for (const trade of trades) {
+    if (!['WIN', 'LOSS', 'BREAK_EVEN'].includes(trade.result)) {
+      throw new Error(`statistics/invalid-trade-result:${trade.id}`);
+    }
+    if (!Number.isFinite(trade.profit)) {
+      throw new Error(`statistics/invalid-trade-profit:${trade.id}`);
+    }
+  }
+
+  const wins = trades.filter((trade) => classifyTrade(trade) === 'WIN');
+  const losses = trades.filter((trade) => classifyTrade(trade) === 'LOSS');
+  const breakEvens = trades.filter((trade) => classifyTrade(trade) === null);
+  const decisiveTradeCount = wins.length + losses.length;
+
+  return {
+    trades,
+    wins,
+    losses,
+    breakEvens,
+    netProfit: sumProfit(trades),
+    winRate: decisiveTradeCount ? (wins.length / decisiveTradeCount) * 100 : null,
+  };
 }
 
 function getStreaks(trades: DatedTrade[]): TradeStreaks {
@@ -142,29 +177,17 @@ export function computeTradeStatistics(
   currency: string,
   sourceTrades: TradeRecord[],
 ): TradeStatistics {
-  const closedTrades: TradeRecord[] = [];
-  for (const trade of sourceTrades) {
-    if (trade.result === 'OPEN') {
-      continue;
-    }
-    if (!['WIN', 'LOSS', 'BREAK_EVEN'].includes(trade.result)) {
-      throw new Error(`statistics/invalid-trade-result:${trade.id}`);
-    }
-    if (!Number.isFinite(trade.profit)) {
-      throw new Error(`statistics/invalid-trade-profit:${trade.id}`);
-    }
-    closedTrades.push(trade);
-  }
+  const realizedSummary = summarizeRealizedTrades(sourceTrades);
+  const closedTrades = realizedSummary.trades;
 
   const datedTrades = closedTrades
     .map((trade) => ({ trade, date: getTradeDate(trade) }))
     .sort((left, right) => left.date.getTime() - right.date.getTime());
   const realizedTrades = datedTrades.map(({ trade }) => trade);
-  const wins = realizedTrades.filter((trade) => classifyTrade(trade) === 'WIN');
-  const losses = realizedTrades.filter((trade) => classifyTrade(trade) === 'LOSS');
+  const wins = realizedSummary.wins;
+  const losses = realizedSummary.losses;
   const grossProfit = realizedTrades.reduce((sum, trade) => sum + Math.max(trade.profit, 0), 0);
   const grossLoss = realizedTrades.reduce((sum, trade) => sum + Math.abs(Math.min(trade.profit, 0)), 0);
-  const decisiveTradeCount = wins.length + losses.length;
   const averageWin = wins.length ? sumProfit(wins) / wins.length : null;
   const averageLoss = losses.length ? Math.abs(sumProfit(losses)) / losses.length : null;
 
@@ -258,13 +281,13 @@ export function computeTradeStatistics(
     tradeCount: realizedTrades.length,
     wins: wins.length,
     losses: losses.length,
-    breakEvens: realizedTrades.length - decisiveTradeCount,
-    winRate: decisiveTradeCount ? (wins.length / decisiveTradeCount) * 100 : null,
+    breakEvens: realizedSummary.breakEvens.length,
+    winRate: realizedSummary.winRate,
     profitFactor: grossLoss ? grossProfit / grossLoss : null,
     averageWin,
     averageLoss,
     averageRiskReward: averageWin !== null && averageLoss ? averageWin / averageLoss : null,
-    netProfit: sumProfit(realizedTrades),
+    netProfit: realizedSummary.netProfit,
     grossProfit,
     grossLoss,
     bestTrade: realizedTrades.length
