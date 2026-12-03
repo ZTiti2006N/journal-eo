@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "1026993443964",
+    "project_id": "journal-eo",
+    "storage_bucket": "journal-eo.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1026993443964:android:f3b7b2009b949c647525f9",
+        "android_client_info": {
+          "package_name": "com.journaltrading.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "1026993443964-nb59o0udsi450i7l1b9cam2enms3dqfg.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDc3aLwEz9b3bBnKQlReJ9m4hh7P97a9vc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1026993443964-nb59o0udsi450i7l1b9cam2enms3dqfg.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
