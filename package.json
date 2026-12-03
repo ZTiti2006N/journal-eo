@@ -1,12 +1,15 @@
 {
-  "name": "Journal-eo",
+  "name": "journal-trading",
   "private": true,
-  "version": "0.0.1",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vue-tsc && vite build",
     "preview": "vite preview",
+    "cap:sync": "cap sync",
+    "android:add": "cap add android",
+    "android:open": "cap open android",
     "lint": "npm run eslint && npm run typecheck:e2e && npm run prettier -- --check",
     "lint:fix": "npm run eslint -- --fix && npm run prettier -- --write",
     "eslint": "eslint --max-warnings 0",
@@ -18,10 +21,17 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/core": "^8.6.3",
+    "@capacitor/local-notifications": "^8.3.1",
+    "@capacitor/push-notifications": "^8.1.0",
     "@ionic/vue": "^9.0.0",
     "@ionic/vue-router": "^9.0.0",
+    "chart.js": "^4.6.2",
+    "firebase": "^13.4.0",
     "ionicons": "^8.1.0",
     "vue": "^3.5.0",
+    "vue-chartjs": "^5.3.7",
     "vue-router": "^5.0.0"
   },
   "devDependencies": {
@@ -47,5 +57,5 @@
     "vue-tsc": "^3.3.5"
   },
   "prettier": "@ionic/prettier-config",
-  "description": "An Ionic project"
+  "description": "Application mobile de journal de trading"
 }

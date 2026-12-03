@@ -1,11 +1,12 @@
 import { mount } from '@vue/test-utils';
 import { describe, expect, test } from 'vitest';
 
-import HomePage from '@/views/HomePage.vue';
+import DashboardPage from '@/views/dashboard/DashboardPage.vue';
 
-describe('HomePage.vue', () => {
-  test('renders home vue', () => {
-    const wrapper = mount(HomePage);
-    expect(wrapper.text()).toMatch('Ready to create an app?');
+describe('DashboardPage.vue', () => {
+  test('shows an honest empty state before any trades are recorded', () => {
+    const wrapper = mount(DashboardPage);
+    expect(wrapper.text()).toContain('Aucune donnée pour le moment');
+    expect(wrapper.text()).toContain('Ajouter une transaction');
   });
 });

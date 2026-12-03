@@ -1,0 +1,77 @@
+import { mount } from '@vue/test-utils';
+import { describe, expect, test, vi } from 'vitest';
+
+import TradeForm from '@/components/trades/TradeForm.vue';
+import TradeTypeSelector from '@/components/trades/TradeTypeSelector.vue';
+import { estimateTradeProfit } from '@/services/trades/tradeService';
+
+vi.mock('@/infrastructure/firebase/firestore', () => ({
+  db: null,
+}));
+
+describe('Trades module', () => {
+  test('estimateTradeProfit uses symbol-specific contract sizes', () => {
+    expect(
+      estimateTradeProfit({
+        symbol: 'EURUSD',
+        type: 'BUY',
+        entryPrice: 1.1,
+        exitPrice: 1.105,
+        lotSize: 0.1,
+      }),
+    ).toBe(50);
+
+    expect(
+      estimateTradeProfit({
+        symbol: 'XAUUSD',
+        type: 'SELL',
+        entryPrice: 2650,
+        exitPrice: 2645,
+        lotSize: 0.1,
+      }),
+    ).toBe(50);
+
+    expect(
+      estimateTradeProfit({
+        symbol: 'UNKNOWN',
+        type: 'BUY',
+        entryPrice: 10,
+        exitPrice: 12,
+        lotSize: 1,
+      }),
+    ).toBeNull();
+  });
+
+  test('TradeTypeSelector emits BUY and SELL', async () => {
+    const wrapper = mount(TradeTypeSelector, {
+      props: { modelValue: 'BUY' },
+    });
+
+    await wrapper.find('.type-btn.sell').trigger('click');
+    expect(wrapper.emitted('update:modelValue')?.[0]).toEqual(['SELL']);
+  });
+
+  test('TradeForm validates required fields and emits normalized TradeInput', async () => {
+    const wrapper = mount(TradeForm);
+
+    await wrapper.find('form').trigger('submit');
+    expect(wrapper.text()).toContain('Veuillez saisir un symbole');
+
+    await wrapper.find('input[placeholder*="XAUUSD"]').setValue('xauusd');
+    const numberInputs = wrapper.findAll('input[type="number"]');
+    await numberInputs[0].setValue('2650');
+    await numberInputs[1].setValue('0.1');
+
+    await wrapper.find('form').trigger('submit');
+    const emitted = wrapper.emitted('submit');
+    expect(emitted).toBeTruthy();
+    expect(emitted?.[0]?.[0]).toMatchObject({
+      symbol: 'XAUUSD',
+      type: 'BUY',
+      entryPrice: 2650,
+      lotSize: 0.1,
+      profit: 0,
+      result: 'OPEN',
+    });
+  });
+});

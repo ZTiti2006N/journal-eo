@@ -1,0 +1,101 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function ownsUser(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    function validUserProfile(uid) {
+      let data = request.resource.data;
+      return data.keys().hasAll([
+          'uid', 'displayName', 'email', 'initialCapital', 'currency', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'displayName', 'email', 'initialCapital', 'currency', 'createdAt', 'updatedAt'
+        ])
+        && data.uid == uid
+        && data.email == request.auth.token.email
+        && data.displayName is string
+        && data.email is string
+        && data.initialCapital is number
+        && data.initialCapital >= 0
+        && data.currency is string
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function validTrade() {
+      let data = request.resource.data;
+      return data.keys().hasAll([
+          'symbol', 'type', 'entryPrice', 'exitPrice', 'stopLoss', 'takeProfit',
+          'lotSize', 'profit', 'result', 'strategy', 'note', 'imageUrls',
+          'openedAt', 'closedAt', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'symbol', 'type', 'entryPrice', 'exitPrice', 'stopLoss', 'takeProfit',
+          'lotSize', 'profit', 'result', 'strategy', 'note', 'imageUrls',
+          'openedAt', 'closedAt', 'createdAt', 'updatedAt'
+        ])
+        && data.symbol is string
+        && data.symbol.size() > 0
+        && data.type in ['BUY', 'SELL']
+        && data.entryPrice is number
+        && data.entryPrice > 0
+        && (data.exitPrice == null || data.exitPrice is number)
+        && (data.stopLoss == null || data.stopLoss is number)
+        && (data.takeProfit == null || data.takeProfit is number)
+        && data.lotSize is number
+        && data.lotSize > 0
+        && data.profit is number
+        && data.result in ['WIN', 'LOSS', 'BREAK_EVEN', 'OPEN']
+        && data.strategy is string
+        && data.note is string
+        && data.imageUrls is list
+        && data.imageUrls.size() <= 10
+        && data.openedAt is timestamp
+        && (data.closedAt == null || data.closedAt is timestamp)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function validNotification() {
+      let data = request.resource.data;
+      return data.keys().hasAll(['title', 'message', 'type', 'read', 'createdAt'])
+        && data.keys().hasOnly(['title', 'message', 'type', 'read', 'createdAt'])
+        && data.title is string
+        && data.message is string
+        && data.type is string
+        && data.read is bool
+        && data.createdAt is timestamp;
+    }
+
+    match /users/{uid} {
+      allow read: if ownsUser(uid);
+      allow create: if ownsUser(uid) && validUserProfile(uid);
+      allow update: if ownsUser(uid)
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['displayName', 'initialCapital', 'currency', 'updatedAt'])
+        && validUserProfile(uid);
+      allow delete: if false;
+
+      match /trades/{tradeId} {
+        allow read: if ownsUser(uid);
+        allow create: if ownsUser(uid) && validTrade();
+        allow update: if ownsUser(uid)
+          && request.resource.data.createdAt == resource.data.createdAt
+          && validTrade();
+        allow delete: if ownsUser(uid);
+      }
+
+      match /notifications/{notificationId} {
+        allow read: if ownsUser(uid);
+        allow create: if ownsUser(uid) && validNotification();
+        allow update: if ownsUser(uid)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read'])
+          && validNotification();
+        allow delete: if ownsUser(uid);
+      }
+    }
+  }
+}

@@ -1,0 +1,12 @@
+ion-card {
+  --background: #151f32;
+  --color: #f8fafc;
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  border-radius: 18px;
+  box-shadow: none;
+}
+
+ion-toolbar {
+  --background: #0b1120;
+  --color: #f8fafc;
+}

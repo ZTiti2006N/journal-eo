@@ -1,9 +1,9 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'com.journaleo.app',
-  appName: 'Journal-eo',
-  webDir: 'dist'
+  appId: 'com.journaltrading.app',
+  appName: 'Journal Trading',
+  webDir: 'dist',
 };
 
 export default config;
