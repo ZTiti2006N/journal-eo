@@ -3,17 +3,25 @@ import {
   collection,
   deleteDoc,
   doc,
+  type DocumentData,
   getDoc,
   getDocs,
+  limit,
   orderBy,
   query,
   serverTimestamp,
+  startAfter,
   Timestamp,
   updateDoc,
+  where,
+  type QueryConstraint,
+  type QueryDocumentSnapshot,
 } from 'firebase/firestore';
 
 import { db } from '@/infrastructure/firebase/firestore';
 import type {
+  TradeHistoryFilters,
+  TradeHistoryPage,
   SymbolContractSpec,
   TradeDirection,
   TradeDocument,
@@ -21,6 +29,8 @@ import type {
   TradeRecord,
   TradeResult,
 } from '@/types/trades/trade.types';
+
+export const TRADE_HISTORY_PAGE_SIZE = 20;
 
 export const SYMBOL_CONTRACT_SPECS: Record<string, SymbolContractSpec> = {
   EURUSD: { symbol: 'EURUSD', contractSize: 100000, pipSize: 0.0001, quoteCurrency: 'USD' },
@@ -69,6 +79,61 @@ export async function getUserTrades(uid: string): Promise<TradeRecord[]> {
   }));
 }
 
+export async function getUserTradesPage(
+  uid: string,
+  filters: TradeHistoryFilters,
+  cursor: QueryDocumentSnapshot<DocumentData> | null = null,
+): Promise<TradeHistoryPage> {
+  const firestore = requireDb();
+  const constraints: QueryConstraint[] = [];
+  const symbolPrefix = filters.symbolPrefix.trim().toUpperCase();
+
+  if (symbolPrefix) {
+    constraints.push(where('symbol', '>=', symbolPrefix), where('symbol', '<=', `${symbolPrefix}\uf8ff`));
+  }
+  if (filters.type) {
+    constraints.push(where('type', '==', filters.type));
+  }
+  if (filters.result) {
+    constraints.push(where('result', '==', filters.result));
+  }
+  if (filters.strategy.trim()) {
+    constraints.push(where('strategy', '==', filters.strategy.trim()));
+  }
+  if (filters.startAt) {
+    constraints.push(where('openedAt', '>=', filters.startAt));
+  }
+  if (filters.endAt) {
+    constraints.push(where('openedAt', '<=', filters.endAt));
+  }
+
+  constraints.push(orderBy(filters.sortBy, filters.sortDirection));
+  if (filters.sortBy === 'profit') {
+    constraints.push(orderBy('openedAt', 'desc'));
+  }
+  if (symbolPrefix) {
+    constraints.push(orderBy('symbol', 'asc'));
+  }
+  if (cursor) {
+    constraints.push(startAfter(cursor));
+  }
+  constraints.push(limit(TRADE_HISTORY_PAGE_SIZE + 1));
+
+  const tradesQuery = query(collection(firestore, 'users', uid, 'trades'), ...constraints);
+  const snapshot = await getDocs(tradesQuery);
+  const pageDocuments = snapshot.docs.slice(0, TRADE_HISTORY_PAGE_SIZE);
+
+  return {
+    trades: pageDocuments.map((tradeDoc) => ({
+      id: tradeDoc.id,
+      ...(tradeDoc.data() as TradeDocument),
+    })),
+    nextCursor:
+      snapshot.docs.length > TRADE_HISTORY_PAGE_SIZE ? (pageDocuments[pageDocuments.length - 1] ?? null) : null,
+    hasMore: snapshot.docs.length > TRADE_HISTORY_PAGE_SIZE,
+  };
+}
+
 export async function getTradeById(uid: string, tradeId: string): Promise<TradeRecord | null> {
   const firestore = requireDb();
   const snapshot = await getDoc(doc(firestore, 'users', uid, 'trades', tradeId));
@@ -91,7 +156,7 @@ export async function createTrade(uid: string, input: TradeInput): Promise<strin
     ...input,
     symbol: input.symbol.trim().toUpperCase(),
     profit: normalizedProfit,
-    closedAt: input.result === 'OPEN' ? null : input.closedAt ?? Timestamp.now(),
+    closedAt: input.result === 'OPEN' ? null : (input.closedAt ?? Timestamp.now()),
     createdAt: timestamp,
     updatedAt: timestamp,
   });
@@ -107,7 +172,7 @@ export async function updateTrade(uid: string, tradeId: string, input: TradeInpu
     ...input,
     symbol: input.symbol.trim().toUpperCase(),
     profit: normalizedProfit,
-    closedAt: input.result === 'OPEN' ? null : input.closedAt ?? Timestamp.now(),
+    closedAt: input.result === 'OPEN' ? null : (input.closedAt ?? Timestamp.now()),
     updatedAt: serverTimestamp(),
   });
 }

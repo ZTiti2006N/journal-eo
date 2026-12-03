@@ -1,4 +1,4 @@
-import type { Timestamp } from 'firebase/firestore';
+import type { DocumentData, QueryDocumentSnapshot, Timestamp } from 'firebase/firestore';
 
 export type TradeDirection = 'BUY' | 'SELL';
 export type TradeResult = 'WIN' | 'LOSS' | 'BREAK_EVEN' | 'OPEN';
@@ -27,6 +27,26 @@ export interface TradeDocument extends TradeInput {
 
 export interface TradeRecord extends TradeDocument {
   id: string;
+}
+
+export type TradeHistorySortField = 'openedAt' | 'profit';
+export type TradeSortDirection = 'asc' | 'desc';
+
+export interface TradeHistoryFilters {
+  symbolPrefix: string;
+  type: TradeDirection | null;
+  result: TradeResult | null;
+  strategy: string;
+  startAt: Timestamp | null;
+  endAt: Timestamp | null;
+  sortBy: TradeHistorySortField;
+  sortDirection: TradeSortDirection;
+}
+
+export interface TradeHistoryPage {
+  trades: TradeRecord[];
+  nextCursor: QueryDocumentSnapshot<DocumentData> | null;
+  hasMore: boolean;
 }
 
 export interface SymbolContractSpec {
