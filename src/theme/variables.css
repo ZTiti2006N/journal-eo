@@ -2,22 +2,22 @@
 body {
   color-scheme: dark;
 
-  --jt-background: #0b1019;
-  --jt-surface: #111927;
-  --jt-surface-elevated: #172233;
-  --jt-surface-hover: #1d2a3d;
-  --jt-border: #253247;
+  --jt-background: #10141d;
+  --jt-surface: #171d29;
+  --jt-surface-elevated: #1f2737;
+  --jt-surface-hover: #263044;
+  --jt-border: rgba(255, 255, 255, 0.09);
 
   --jt-text-primary: #f1f5f9;
   --jt-text-secondary: #94a3b8;
   --jt-text-muted: #64748b;
 
-  --jt-accent: #7598ff;
-  --jt-accent-soft: rgba(117, 152, 255, 0.12);
-  --jt-profit: #30d69a;
-  --jt-profit-soft: rgba(48, 214, 154, 0.12);
-  --jt-loss: #f16b78;
-  --jt-loss-soft: rgba(241, 107, 120, 0.12);
+  --jt-accent: #10B981;
+  --jt-accent-soft: rgba(16, 185, 129, 0.14);
+  --jt-profit: #10B981;
+  --jt-profit-soft: rgba(16, 185, 129, 0.14);
+  --jt-loss: #EF4444;
+  --jt-loss-soft: rgba(239, 68, 68, 0.14);
   --jt-warning: #f4b860;
   --jt-info: #60a5fa;
 
@@ -67,4 +67,79 @@ body {
   --ion-tab-bar-color-selected: var(--jt-accent);
   --ion-card-background: var(--jt-surface);
   --ion-item-background: var(--jt-surface);
+}
+
+:root[data-theme='light'],
+:root[data-theme='light'] body {
+  color-scheme: light;
+
+  --jt-background: #f5f7fb;
+  --jt-surface: #ffffff;
+  --jt-surface-elevated: #eef2f7;
+  --jt-surface-hover: #e5ebf3;
+  --jt-border: rgba(15, 23, 42, 0.09);
+
+  --jt-text-primary: #0f172a;
+  --jt-text-secondary: #475569;
+  --jt-text-muted: #64748b;
+
+  --ion-background-color: var(--jt-background);
+  --ion-background-color-rgb: 245, 247, 251;
+  --ion-text-color: var(--jt-text-primary);
+  --ion-text-color-rgb: 15, 23, 42;
+  --ion-toolbar-background: rgba(255, 255, 255, 0.88);
+  --ion-toolbar-color: var(--jt-text-primary);
+  --card-bg: var(--jt-surface);
+  --card-bg-elevated: var(--jt-surface-elevated);
+  --card-border: 1px solid var(--jt-border);
+  --emerald: #10b981;
+  --emerald-glow: rgba(16, 185, 129, 0.18);
+  --coral: #ef4444;
+  --coral-glow: rgba(239, 68, 68, 0.18);
+  --text-muted: var(--jt-text-muted);
+}
+
+ion-tab-bar {
+  --background: rgba(11, 14, 20, 0.92);
+  --border: 1px solid rgba(255, 255, 255, 0.07);
+  backdrop-filter: blur(12px);
+  height: 62px;
+}
+
+ion-tab-button {
+  --color: #64748b;
+  --color-selected: var(--emerald);
+}
+
+.fintech-card {
+  background: var(--card-bg);
+  border: var(--card-border);
+  border-radius: 18px;
+  padding: 16px;
+  margin-bottom: 14px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.badge-green {
+  background: var(--emerald-glow);
+  color: var(--emerald);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-weight: 600;
+  font-size: 0.8rem;
+}
+
+.badge-red {
+  background: var(--coral-glow);
+  color: var(--coral);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-weight: 600;
+  font-size: 0.8rem;
 }

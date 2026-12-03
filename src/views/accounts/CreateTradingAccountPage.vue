@@ -20,7 +20,18 @@
 
           <label class="field">
             <span>Nom du broker <b aria-hidden="true">*</b></span>
-            <input v-model="brokerName" type="text" maxlength="100" placeholder="Ex. FTMO" required />
+            <select v-model="selectedBrokerOption" :disabled="brokersLoading" required>
+              <option value="" disabled>
+                {{ brokersLoading ? 'Chargement des brokers...' : 'Sélectionnez un broker' }}
+              </option>
+              <option v-for="broker in brokers" :key="broker" :value="broker">{{ broker }}</option>
+              <option value="__custom__">Personnalisé (autre broker)...</option>
+            </select>
+          </label>
+
+          <label v-if="selectedBrokerOption === '__custom__'" class="field">
+            <span>Nom du broker personnalisé <b aria-hidden="true">*</b></span>
+            <input v-model="customBrokerName" type="text" maxlength="100" placeholder="Ex. FTMO" required />
           </label>
 
           <fieldset class="field account-type-field">
@@ -73,23 +84,43 @@
 
 <script setup lang="ts">
 import { IonBackButton, IonButton, IonContent, IonPage, IonSpinner } from '@ionic/vue';
-import { ref } from 'vue';
+import { onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import AppHeader from '@/components/shared/AppHeader.vue';
 import { useAuth } from '@/composables/auth/useAuth';
+import { fetchFxBrokers } from '@/services/market/brokerService';
 import { createTradingAccount } from '@/services/tradingAccountService';
 import type { TradingAccountCurrency, TradingAccountType } from '@/types/trading-account.types';
+
+const CUSTOM_BROKER_OPTION = '__custom__';
 
 const router = useRouter();
 const { user } = useAuth();
 const accountNumber = ref('');
-const brokerName = ref('');
+const brokers = ref<string[]>([]);
+const brokersLoading = ref(false);
+const selectedBrokerOption = ref('');
+const customBrokerName = ref('');
 const accountType = ref<TradingAccountType>('propfirm');
 const initialCapital = ref('');
 const currency = ref<TradingAccountCurrency>('EUR');
 const saving = ref(false);
 const errorMessage = ref('');
+
+onMounted(async () => {
+  brokersLoading.value = true;
+  try {
+    brokers.value = await fetchFxBrokers();
+    if (brokers.value.length === 0) {
+      selectedBrokerOption.value = CUSTOM_BROKER_OPTION;
+    }
+  } catch {
+    selectedBrokerOption.value = CUSTOM_BROKER_OPTION;
+  } finally {
+    brokersLoading.value = false;
+  }
+});
 
 async function saveAccount(): Promise<void> {
   if (saving.value) {
@@ -98,11 +129,14 @@ async function saveAccount(): Promise<void> {
 
   const uid = user.value?.uid;
   const amount = Number(initialCapital.value);
+  const resolvedBrokerName =
+    selectedBrokerOption.value === CUSTOM_BROKER_OPTION ? customBrokerName.value.trim() : selectedBrokerOption.value.trim();
+
   if (!uid) {
     errorMessage.value = 'Utilisateur non authentifié.';
     return;
   }
-  if (!accountNumber.value.trim() || !brokerName.value.trim()) {
+  if (!accountNumber.value.trim() || !resolvedBrokerName) {
     errorMessage.value = 'Le numéro de compte et le broker sont obligatoires.';
     return;
   }
@@ -116,7 +150,7 @@ async function saveAccount(): Promise<void> {
   try {
     await createTradingAccount(uid, {
       accountNumber: accountNumber.value,
-      brokerName: brokerName.value,
+      brokerName: resolvedBrokerName,
       accountType: accountType.value,
       initialCapital: amount,
       currency: currency.value,

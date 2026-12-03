@@ -8,6 +8,13 @@
       <ion-buttons slot="end">
         <slot name="actions" />
         <ion-button
+          class="theme-toggle-action"
+          :aria-label="theme === 'dark' ? 'Passer au thème clair' : 'Passer au thème sombre'"
+          @click="toggleTheme"
+        >
+          <ion-icon :icon="theme === 'dark' ? sunnyOutline : moonOutline" aria-hidden="true" />
+        </ion-button>
+        <ion-button
           v-if="showNotifications"
           class="notification-action"
           router-link="/notifications"
@@ -26,10 +33,11 @@
 
 <script setup lang="ts">
 import { IonBadge, IonButton, IonButtons, IonHeader, IonIcon, IonTitle, IonToolbar } from '@ionic/vue';
-import { notificationsOutline } from 'ionicons/icons';
+import { moonOutline, notificationsOutline, sunnyOutline } from 'ionicons/icons';
 import { computed, inject } from 'vue';
 
 import { navigationStatusKey } from '@/components/shared/navigationStatus';
+import { useTheme } from '@/composables/useTheme';
 
 withDefaults(
   defineProps<{
@@ -39,6 +47,7 @@ withDefaults(
   { title: '', showNotifications: true },
 );
 
+const { theme, toggleTheme } = useTheme();
 const navigationStatus = inject(navigationStatusKey);
 if (!navigationStatus) {
   throw new Error('navigation/status-not-provided');
@@ -60,10 +69,12 @@ const notificationLabel = computed(() => {
 <style scoped>
 .app-header {
   box-shadow: none;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
 
 .app-toolbar {
-  --background: var(--jt-background);
+  --background: rgba(11, 14, 20, 0.88);
   --color: var(--jt-text-primary);
   --border-color: var(--jt-border);
   --min-height: 56px;
@@ -71,8 +82,9 @@ const notificationLabel = computed(() => {
 }
 
 ion-title {
-  font-size: 1.02rem;
-  font-weight: 650;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
 }
 
 .notification-action {

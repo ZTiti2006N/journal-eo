@@ -11,31 +11,30 @@
         <TradeTypeSelector v-model="type" />
       </div>
 
-      <div class="grid-2">
-        <label class="field">
-          <span>Prix d'entrée *</span>
-          <input v-model="entryPrice" type="number" step="any" min="0" placeholder="0.00" required />
+      <div class="price-grid-2x2">
+        <label class="field price-card">
+          <span>Entry *</span>
+          <input v-model="entryPrice" class="jt-numeric price-input" type="number" step="any" min="0" placeholder="0.00" required />
         </label>
+        <label class="field price-card">
+          <span>Stop Loss</span>
+          <input v-model="stopLoss" class="jt-numeric price-input" type="number" step="any" min="0" placeholder="0.00" />
+        </label>
+        <label class="field price-card">
+          <span>Take Profit</span>
+          <input v-model="takeProfit" class="jt-numeric price-input" type="number" step="any" min="0" placeholder="0.00" />
+        </label>
+        <label class="field price-card">
+          <span>Exit</span>
+          <input v-model="exitPrice" class="jt-numeric price-input" type="number" step="any" min="0" placeholder="0.00" />
+        </label>
+      </div>
+
+      <div class="grid-2">
         <label class="field">
           <span>Taille (lots) *</span>
-          <input v-model="lotSize" type="number" step="any" min="0" placeholder="0.10" required />
+          <input v-model="lotSize" class="jt-numeric" type="number" step="any" min="0" placeholder="0.10" required />
         </label>
-      </div>
-
-      <div class="grid-2">
-        <label class="field">
-          <span>Stop Loss</span>
-          <input v-model="stopLoss" type="number" step="any" min="0" placeholder="Facultatif" />
-        </label>
-        <label class="field">
-          <span>Take Profit</span>
-          <input v-model="takeProfit" type="number" step="any" min="0" placeholder="Facultatif" />
-        </label>
-      </div>
-    </div>
-
-    <div class="form-section">
-      <div class="grid-2">
         <label class="field">
           <span>Statut / Résultat *</span>
           <select v-model="result">
@@ -45,12 +44,10 @@
             <option value="BREAK_EVEN">Break-even</option>
           </select>
         </label>
-
-        <label class="field">
-          <span>Prix de sortie</span>
-          <input v-model="exitPrice" type="number" step="any" min="0" placeholder="Facultatif" />
-        </label>
       </div>
+    </div>
+
+    <div class="form-section">
 
       <div v-if="result !== 'OPEN'" class="field">
         <div class="label-row">
@@ -455,11 +452,33 @@ function handleSubmit() {
   font-size: 0.88rem;
 }
 
+.price-grid-2x2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.price-card {
+  background: var(--jt-surface);
+  border: 1px solid var(--jt-border);
+  border-radius: 16px;
+  padding: 12px 14px;
+}
+
+.price-input {
+  font-size: 1.25rem !important;
+  font-weight: 700 !important;
+  background: transparent !important;
+  border: none !important;
+  padding: 4px 0 0 !important;
+  min-height: 36px !important;
+}
+
 .submit-btn {
-  --background: #d4ff5a;
-  --color: #0b1120;
-  --border-radius: 14px;
+  --background: #10b981;
+  --color: #ffffff;
+  --border-radius: 16px;
   font-weight: 700;
-  height: 48px;
+  height: 50px;
 }
 </style>

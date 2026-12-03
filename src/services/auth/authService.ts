@@ -1,13 +1,16 @@
 import { Capacitor } from '@capacitor/core';
+import { FirebaseAuthentication } from '@capacitor-firebase/authentication';
 import { FirebaseError } from 'firebase/app';
 import {
   browserLocalPersistence,
   createUserWithEmailAndPassword,
+  deleteUser,
   getAdditionalUserInfo,
   GoogleAuthProvider,
   onAuthStateChanged,
   sendPasswordResetEmail,
   setPersistence,
+  signInWithCredential,
   signInWithEmailAndPassword,
   signInWithPopup,
   signOut,
@@ -71,11 +74,27 @@ export async function loginWithEmail(email: string, password: string): Promise<U
 }
 
 export async function loginWithGoogle(): Promise<User> {
+  const firebaseAuth = requireAuth();
+
   if (Capacitor.isNativePlatform()) {
-    throw new Error('auth/google-native-not-configured');
+    const result = await FirebaseAuthentication.signInWithGoogle();
+    const idToken = result.credential?.idToken;
+    if (!idToken) {
+      throw new Error('auth/google-native-no-id-token');
+    }
+
+    const credential = GoogleAuthProvider.credential(idToken);
+    const credentials = await signInWithCredential(firebaseAuth, credential);
+    await ensureSessionPersistence();
+
+    const additionalInfo = getAdditionalUserInfo(credentials);
+    if (additionalInfo?.isNewUser) {
+      await createUserDocument(credentials.user, credentials.user.displayName ?? '');
+    }
+
+    return credentials.user;
   }
 
-  const firebaseAuth = requireAuth();
   const provider = new GoogleAuthProvider();
   provider.setCustomParameters({ prompt: 'select_account' });
 
@@ -112,7 +131,52 @@ export async function logout(): Promise<void> {
     }
   }
 
+  if (Capacitor.isNativePlatform()) {
+    try {
+      await FirebaseAuthentication.signOut();
+    } catch (error) {
+      console.error('Unable to sign out native FirebaseAuthentication.', error);
+    }
+  }
+
   await signOut(firebaseAuth);
+}
+
+export async function deleteCurrentUserAccount(): Promise<void> {
+  const firebaseAuth = requireAuth();
+  const currentUser = firebaseAuth.currentUser;
+  if (!currentUser) {
+    throw new Error('auth/no-current-user');
+  }
+
+  try {
+    await stopPushNotificationListeners();
+  } catch (error) {
+    console.error('Unable to stop push notification listeners during account deletion.', error);
+  }
+
+  if (Capacitor.getPlatform() === 'android') {
+    try {
+      await deletePushDeviceToken(currentUser.uid);
+    } catch (error) {
+      console.error('Unable to delete the Android push token during account deletion.', error);
+    }
+    try {
+      await unregisterPushNotifications();
+    } catch (error) {
+      console.error('Unable to unregister Android push notifications during account deletion.', error);
+    }
+  }
+
+  await deleteUser(currentUser);
+
+  if (Capacitor.isNativePlatform()) {
+    try {
+      await FirebaseAuthentication.signOut();
+    } catch (error) {
+      console.error('Unable to sign out native FirebaseAuthentication after account deletion.', error);
+    }
+  }
 }
 
 export async function resetPassword(email: string): Promise<void> {

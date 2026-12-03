@@ -13,7 +13,17 @@
           <div class="filter-grid">
             <label class="field">
               <span>Symbole</span>
-              <input v-model="symbolFilter" type="search" placeholder="Ex. XAU ou EURUSD" />
+              <input
+                v-model="symbolFilter"
+                type="search"
+                list="history-symbol-options"
+                placeholder="Ex. XAU ou EURUSD"
+              />
+              <datalist id="history-symbol-options">
+                <option v-for="item in symbolCatalog" :key="item.name" :value="item.name">
+                  {{ item.description }}
+                </option>
+              </datalist>
             </label>
 
             <label class="field">
@@ -151,6 +161,7 @@ import { useRoute, useRouter } from 'vue-router';
 import AppHeader from '@/components/shared/AppHeader.vue';
 import TradeCard from '@/components/trades/TradeCard.vue';
 import { useAuth } from '@/composables/auth/useAuth';
+import { useSymbols } from '@/composables/market/useSymbols';
 import { getTradingAccountTradesPage, invalidateTradeHistoryCache } from '@/services/trades/tradeService';
 import { getTradingAccount } from '@/services/tradingAccountService';
 import type {
@@ -185,6 +196,8 @@ const customStartDate = ref('');
 const customEndDate = ref('');
 const sortBy = ref<TradeHistorySortField>('openedAt');
 const sortDirection = ref<TradeSortDirection>('desc');
+const { catalog: symbolCatalog, loadCatalog: loadSymbolCatalog } = useSymbols();
+void loadSymbolCatalog();
 
 let requestVersion = 0;
 let filterDebounce: ReturnType<typeof setTimeout> | undefined;

@@ -5,11 +5,18 @@ body,
   min-height: 100%;
 }
 
+html {
+  font-size: clamp(14px, 0.8vw + 11px, 16px);
+  -webkit-text-size-adjust: 100%;
+}
+
 body {
   background: var(--jt-background);
   color: var(--jt-text-primary);
   font-family: var(--jt-font-family);
-  font-size: 15px;
+  font-size: 1rem;
+  line-height: 1.45;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -38,4 +45,45 @@ textarea {
 
 .jt-numeric {
   font-variant-numeric: tabular-nums;
+}
+
+.jt-card {
+  background: var(--jt-surface);
+  border: 1px solid var(--jt-border);
+  border-radius: var(--jt-radius-lg);
+}
+
+.jt-mobile-shell {
+  width: 100%;
+  max-width: 100%;
+  margin: 0 auto;
+}
+
+@media (min-width: 768px) {
+  .jt-mobile-shell {
+    max-width: 680px;
+  }
+}
+
+button,
+ion-button,
+input,
+select {
+  min-height: 44px;
+}
+
+:where(a, button, input, select, textarea, summary, [role='button'], [role='tab']):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
 }

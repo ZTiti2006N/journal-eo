@@ -9,6 +9,7 @@ const DAILY_REMINDER_ID = 7001;
 const PUSH_CHANNEL_ID = 'journal-trading';
 
 let activePushListeners: PluginListenerHandle[] | null = null;
+let pushRegistered = false;
 
 function requireNativePlatform(): void {
   if (!Capacitor.isNativePlatform()) {
@@ -78,7 +79,10 @@ export async function registerPushNotifications(callbacks: {
   }
 
   await stopPushNotificationListeners();
-  const permission = await PushNotifications.requestPermissions();
+  let permission = await PushNotifications.checkPermissions();
+  if (permission.receive !== 'granted') {
+    permission = await PushNotifications.requestPermissions();
+  }
   if (permission.receive !== 'granted') {
     throw new Error('notifications/permission-denied');
   }
@@ -103,6 +107,7 @@ export async function registerPushNotifications(callbacks: {
     listeners.push(await PushNotifications.addListener('pushNotificationActionPerformed', callbacks.onAction));
     activePushListeners = listeners;
     await PushNotifications.register();
+    pushRegistered = true;
   } catch (error) {
     activePushListeners = null;
     await Promise.all(listeners.map((listener) => listener.remove()));
@@ -125,5 +130,8 @@ export async function unregisterPushNotifications(): Promise<void> {
     throw new Error('notifications/android-platform-required');
   }
   await stopPushNotificationListeners();
-  await PushNotifications.unregister();
+  if (pushRegistered) {
+    pushRegistered = false;
+    await PushNotifications.unregister();
+  }
 }

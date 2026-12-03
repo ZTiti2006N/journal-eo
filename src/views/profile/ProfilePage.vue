@@ -171,13 +171,22 @@
             <div class="deletion-notice">
               <h3>Suppression du compte</h3>
               <p>
-                La suppression est désactivée pour protéger vos données : les images Cloudinary ne peuvent pas être
-                supprimées de manière sûre depuis l’application. Elle sera disponible lorsqu’un backend sécurisé sera
-                configuré.
+                Cette action supprime définitivement votre compte d'accès. Les images déjà hébergées restent gérées
+                séparément.
               </p>
-              <ion-button expand="block" color="danger" fill="outline" disabled>
-                Suppression temporairement indisponible
+              <ion-button
+                expand="block"
+                color="danger"
+                fill="outline"
+                :disabled="deletingAccount || loggingOut"
+                @click="handleDeleteAccount"
+              >
+                <ion-spinner v-if="deletingAccount" name="crescent" />
+                <span v-else>Supprimer mon compte</span>
               </ion-button>
+              <p v-if="deleteAccountError" class="form-message error-message" role="alert">
+                {{ deleteAccountError }}
+              </p>
             </div>
           </section>
         </template>
@@ -188,6 +197,7 @@
 
 <script setup lang="ts">
 import { Capacitor } from '@capacitor/core';
+import { deleteCurrentUserAccount } from '@/services/auth/authService';
 import { IonButton, IonContent, IonPage, IonSpinner, onIonViewWillEnter } from '@ionic/vue';
 import { computed, onBeforeUnmount, ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -265,6 +275,36 @@ const reminderWarning = ref(false);
 
 const loggingOut = ref(false);
 const logoutError = ref('');
+const deletingAccount = ref(false);
+const deleteAccountError = ref('');
+
+async function handleDeleteAccount(): Promise<void> {
+  if (deletingAccount.value) {
+    return;
+  }
+
+  const confirmed = window.confirm(
+    'Voulez-vous vraiment supprimer votre compte ? Cette action est irréversible.',
+  );
+  if (!confirmed) {
+    return;
+  }
+
+  deletingAccount.value = true;
+  deleteAccountError.value = '';
+  try {
+    await deleteCurrentUserAccount();
+    await router.replace({ name: 'login' });
+  } catch (error) {
+    const code = error && typeof error === 'object' && 'code' in error ? String(error.code) : '';
+    deleteAccountError.value =
+      code === 'auth/requires-recent-login'
+        ? 'Par sécurité, veuillez vous déconnecter puis vous reconnecter avant de supprimer votre compte.'
+        : errorText(error);
+  } finally {
+    deletingAccount.value = false;
+  }
+}
 const hasPasswordSignIn = computed(() => (user.value ? hasPasswordProvider(user.value) : false));
 const canChangeEmail = computed(() => (user.value ? canReauthenticateForProfileEmail(user.value) : false));
 const localNotificationsAvailable = computed(() => Capacitor.isNativePlatform());
