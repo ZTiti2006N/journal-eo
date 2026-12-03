@@ -9,17 +9,17 @@ service cloud.firestore {
     function validUserProfile(uid) {
       let data = request.resource.data;
       return data.keys().hasAll([
-          'uid', 'displayName', 'email', 'capital', 'currency', 'createdAt', 'updatedAt'
+          'uid', 'displayName', 'email', 'initialCapital', 'currency', 'createdAt', 'updatedAt'
         ])
         && data.keys().hasOnly([
-          'uid', 'displayName', 'email', 'capital', 'currency', 'createdAt', 'updatedAt'
+          'uid', 'displayName', 'email', 'initialCapital', 'currency', 'createdAt', 'updatedAt'
         ])
         && data.uid == uid
         && data.email == request.auth.token.email
         && data.displayName is string
         && data.email is string
-        && data.capital is number
-        && data.capital >= 0
+        && data.initialCapital is number
+        && data.initialCapital >= 0
         && data.currency is string
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
@@ -75,7 +75,7 @@ service cloud.firestore {
       allow create: if ownsUser(uid) && validUserProfile(uid);
       allow update: if ownsUser(uid)
         && request.resource.data.diff(resource.data).affectedKeys()
-          .hasOnly(['displayName', 'capital', 'currency', 'updatedAt'])
+          .hasOnly(['displayName', 'initialCapital', 'currency', 'updatedAt'])
         && validUserProfile(uid);
       allow delete: if false;
 

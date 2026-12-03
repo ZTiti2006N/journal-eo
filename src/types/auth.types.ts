@@ -1,5 +1,7 @@
-export interface RegisterInput {
-  displayName: string;
-  email: string;
-  password: string;
-}
+export type {
+  ForgotPasswordInput,
+  LoginInput,
+  RegisterFormInput,
+  RegisterInput,
+  UserDocument,
+} from './auth/auth.types';

@@ -4,7 +4,7 @@ export interface UserProfile {
   uid: string;
   displayName: string;
   email: string;
-  capital: number;
+  initialCapital: number;
   currency: string;
   createdAt: Timestamp;
   updatedAt: Timestamp;

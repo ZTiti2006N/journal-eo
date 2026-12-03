@@ -1,6 +1,6 @@
 import type { NavigationGuard } from 'vue-router';
 
-import { useAuth } from '@/composables/useAuth';
+import { useAuth } from '@/composables/auth/useAuth';
 
 export const authenticationGuard: NavigationGuard = async (to) => {
   const isPrivate = to.matched.some((record) => record.meta.requiresAuth);

@@ -15,10 +15,6 @@ import MainLayout from '@/components/shared/MainLayout.vue';
 
 export const routes: RouteRecordRaw[] = [
   {
-    path: '/',
-    redirect: '/login',
-  },
-  {
     path: '/login',
     name: 'login',
     component: LoginPage,

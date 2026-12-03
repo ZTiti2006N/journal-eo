@@ -1,21 +1,25 @@
 import { Capacitor } from '@capacitor/core';
 import { FirebaseError } from 'firebase/app';
 import {
+  browserLocalPersistence,
   createUserWithEmailAndPassword,
   getAdditionalUserInfo,
   GoogleAuthProvider,
   onAuthStateChanged,
   sendPasswordResetEmail,
+  setPersistence,
   signInWithEmailAndPassword,
   signInWithPopup,
   signOut,
   updateProfile,
 } from 'firebase/auth';
-import type { User, Unsubscribe } from 'firebase/auth';
+import type { Unsubscribe, User } from 'firebase/auth';
 
-import type { RegisterInput } from '@/types/auth.types';
 import { auth } from '@/infrastructure/firebase/firebase';
-import { createUserProfile } from '@/infrastructure/firebase/firestore';
+import { createUserDocument } from '@/services/auth/userService';
+import type { RegisterInput } from '@/types/auth/auth.types';
+
+let persistenceConfigured = false;
 
 function requireAuth() {
   if (!auth) {
@@ -25,20 +29,58 @@ function requireAuth() {
   return auth;
 }
 
+async function ensureSessionPersistence() {
+  const firebaseAuth = requireAuth();
+  if (persistenceConfigured) {
+    return firebaseAuth;
+  }
+
+  try {
+    await setPersistence(firebaseAuth, browserLocalPersistence);
+    persistenceConfigured = true;
+  } catch {
+    // Fallback to Firebase default persistence if browserLocalPersistence is unavailable in the runtime.
+  }
+
+  return firebaseAuth;
+}
+
 export async function registerWithEmail(input: RegisterInput): Promise<User> {
-  const credentials = await createUserWithEmailAndPassword(requireAuth(), input.email.trim(), input.password);
+  const firebaseAuth = await ensureSessionPersistence();
+  const credentials = await createUserWithEmailAndPassword(firebaseAuth, input.email.trim(), input.password);
   const displayName = input.displayName.trim();
 
   if (displayName) {
     await updateProfile(credentials.user, { displayName });
   }
 
-  await createUserProfile(credentials.user, displayName);
+  await createUserDocument(credentials.user, displayName);
   return credentials.user;
 }
 
 export async function loginWithEmail(email: string, password: string): Promise<User> {
-  const credentials = await signInWithEmailAndPassword(requireAuth(), email.trim(), password);
+  const firebaseAuth = await ensureSessionPersistence();
+  const credentials = await signInWithEmailAndPassword(firebaseAuth, email.trim(), password);
+
+  return credentials.user;
+}
+
+export async function loginWithGoogle(): Promise<User> {
+  if (Capacitor.isNativePlatform()) {
+    throw new Error('auth/google-native-not-configured');
+  }
+
+  const firebaseAuth = requireAuth();
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: 'select_account' });
+
+  const credentials = await signInWithPopup(firebaseAuth, provider);
+  await ensureSessionPersistence();
+
+  const additionalInfo = getAdditionalUserInfo(credentials);
+  if (additionalInfo?.isNewUser) {
+    await createUserDocument(credentials.user, credentials.user.displayName ?? '');
+  }
 
   return credentials.user;
 }
@@ -49,21 +91,6 @@ export async function logout(): Promise<void> {
 
 export async function resetPassword(email: string): Promise<void> {
   await sendPasswordResetEmail(requireAuth(), email.trim());
-}
-
-export async function loginWithGoogle(): Promise<User> {
-  if (Capacitor.isNativePlatform()) {
-    throw new Error('auth/google-native-not-configured');
-  }
-
-  const credentials = await signInWithPopup(requireAuth(), new GoogleAuthProvider());
-  const additionalInfo = getAdditionalUserInfo(credentials);
-
-  if (additionalInfo?.isNewUser) {
-    await createUserProfile(credentials.user, credentials.user.displayName ?? '');
-  }
-
-  return credentials.user;
 }
 
 export function observeAuthState(onUser: (user: User | null) => void, onError: (error: Error) => void): Unsubscribe {
@@ -101,8 +128,25 @@ export function getAuthErrorMessage(error: unknown): string {
       return 'Choisissez un mot de passe d’au moins 6 caractères.';
     case 'auth/too-many-requests':
       return 'Trop de tentatives. Veuillez réessayer plus tard.';
+    case 'auth/network-request-failed':
+      return 'Erreur réseau. Vérifiez votre connexion internet et réessayez.';
+    case 'auth/user-disabled':
+      return 'Ce compte utilisateur a été désactivé.';
+    case 'auth/operation-not-allowed':
+      return 'Ce mode de connexion est désactivé dans Firebase.';
+    case 'auth/requires-recent-login':
+      return 'Veuillez vous reconnecter avant d’effectuer cette action.';
     case 'auth/popup-closed-by-user':
+    case 'auth/cancelled-popup-request':
       return 'La fenêtre de connexion Google a été fermée.';
+    case 'auth/popup-blocked':
+      return 'La fenêtre de connexion Google a été bloquée par le navigateur.';
+    case 'permission-denied':
+      return 'Accès Firestore refusé. Vérifiez les règles de sécurité Firestore.';
+    case 'not-found':
+      return 'Base Firestore introuvable. Créez la base Cloud Firestore (default) dans le projet Firebase configuré.';
+    case 'unavailable':
+      return 'Service Firebase temporairement indisponible. Vérifiez votre connexion.';
     default:
       return 'La connexion a échoué. Vérifiez la configuration Firebase puis réessayez.';
   }
