@@ -1,5 +1,4 @@
-import { Capacitor } from '@capacitor/core';
-import { FirebaseAuthentication } from '@capacitor-firebase/authentication';
+import { Capacitor, registerPlugin } from '@capacitor/core';
 import { FirebaseError } from 'firebase/app';
 import {
   browserLocalPersistence,
@@ -28,6 +27,11 @@ import { createUserDocument } from '@/services/auth/userService';
 import type { RegisterInput } from '@/types/auth/auth.types';
 
 let persistenceConfigured = false;
+
+const FirebaseAuthentication = registerPlugin<{
+  signInWithGoogle: () => Promise<{ credential?: { idToken?: string | null } | null }>;
+  signOut: () => Promise<void>;
+}>('FirebaseAuthentication');
 
 function requireAuth() {
   if (!auth) {
