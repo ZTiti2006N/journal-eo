@@ -339,7 +339,7 @@ watch([tradeId, accountId], () => void loadTrade(), { immediate: true });
 
 <style scoped>
 .page-content {
-  --background: #0b1120;
+  --background: var(--jt-background);
 }
 
 .page-container {
@@ -352,9 +352,9 @@ watch([tradeId, accountId], () => void loadTrade(), { immediate: true });
 }
 
 .detail-card {
-  background: rgba(15, 23, 42, 0.85);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 16px;
+  background: var(--jt-surface);
+  border: 1px solid var(--jt-border);
+  border-radius: var(--jt-radius-lg);
   padding: 16px;
 }
 
@@ -377,7 +377,7 @@ watch([tradeId, accountId], () => void loadTrade(), { immediate: true });
   margin: 0;
   font-size: 1.35rem;
   font-weight: 800;
-  color: #f8fafc;
+  color: var(--jt-text-primary);
 }
 
 .direction-badge {
@@ -388,13 +388,13 @@ watch([tradeId, accountId], () => void loadTrade(), { immediate: true });
 }
 
 .direction-badge.buy {
-  background: rgba(34, 197, 94, 0.16);
-  color: #22c55e;
+  background: var(--jt-profit-soft);
+  color: var(--jt-profit);
 }
 
 .direction-badge.sell {
-  background: rgba(239, 68, 68, 0.16);
-  color: #ef4444;
+  background: var(--jt-loss-soft);
+  color: var(--jt-loss);
 }
 
 .profit-value {
@@ -404,15 +404,15 @@ watch([tradeId, accountId], () => void loadTrade(), { immediate: true });
 }
 
 .profit-value.positive {
-  color: #22c55e;
+  color: var(--jt-profit);
 }
 
 .profit-value.negative {
-  color: #ef4444;
+  color: var(--jt-loss);
 }
 
 .profit-value.neutral {
-  color: #38bdf8;
+  color: var(--jt-accent);
 }
 
 .specs-grid {
@@ -435,23 +435,23 @@ watch([tradeId, accountId], () => void loadTrade(), { immediate: true });
 
 .specs-grid span {
   font-size: 0.76rem;
-  color: #94a3b8;
+  color: var(--jt-text-secondary);
 }
 
 .specs-grid strong {
-  color: #f8fafc;
+  color: var(--jt-text-primary);
   font-size: 0.94rem;
 }
 
 .detail-card h2 {
   margin: 0 0 10px;
   font-size: 1rem;
-  color: #f8fafc;
+  color: var(--jt-text-primary);
 }
 
 .note-text {
   margin: 0;
-  color: #cbd5e1;
+  color: var(--jt-text-secondary);
   white-space: pre-line;
   font-size: 0.9rem;
 }
@@ -474,22 +474,22 @@ watch([tradeId, accountId], () => void loadTrade(), { immediate: true });
   flex-direction: column;
   gap: 5px;
   font-size: 0.8rem;
-  color: #94a3b8;
+  color: var(--jt-text-secondary);
 }
 
 .field input,
 .field select {
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: var(--jt-surface-elevated);
+  border: 1px solid var(--jt-border);
   border-radius: 10px;
-  color: #f8fafc;
+  color: var(--jt-text-primary);
   padding: 9px 10px;
 }
 
 .state-box {
   text-align: center;
   padding: 24px;
-  color: #94a3b8;
+  color: var(--jt-text-secondary);
 }
 
 .error-box,

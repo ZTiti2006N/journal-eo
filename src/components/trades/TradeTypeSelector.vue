@@ -39,9 +39,9 @@ const emit = defineEmits<{
 }
 
 .type-btn {
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--jt-surface-elevated);
   border: 1px solid rgba(255, 255, 255, 0.12);
-  color: #94a3b8;
+  color: var(--jt-text-secondary);
   border-radius: 12px;
   padding: 12px;
   font-size: 0.9rem;

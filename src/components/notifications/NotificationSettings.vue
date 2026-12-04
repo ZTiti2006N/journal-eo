@@ -75,9 +75,9 @@ function save(): void {
   display: grid;
   gap: 16px;
   padding: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--jt-border);
   border-radius: 14px;
-  background: rgba(15, 23, 42, 0.85);
+  background: var(--jt-surface);
 }
 
 .setting-row {
@@ -89,14 +89,14 @@ function save(): void {
 
 h2 {
   margin: 0;
-  color: #f8fafc;
+  color: var(--jt-text-primary);
   font-size: 1rem;
 }
 
 .setting-row p,
 .hint {
   margin: 5px 0 0;
-  color: #94a3b8;
+  color: var(--jt-text-secondary);
   font-size: 0.8rem;
   line-height: 1.45;
 }
@@ -104,17 +104,17 @@ h2 {
 .time-field {
   display: grid;
   gap: 7px;
-  color: #cbd5e1;
+  color: var(--jt-text-secondary);
   font-size: 0.84rem;
 }
 
 .time-field input {
   width: 100%;
   padding: 10px 12px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  border: 1px solid var(--jt-border);
   border-radius: 10px;
-  background: rgba(255, 255, 255, 0.06);
-  color: #f8fafc;
+  background: var(--jt-surface-elevated);
+  color: var(--jt-text-primary);
   color-scheme: dark;
 }
 

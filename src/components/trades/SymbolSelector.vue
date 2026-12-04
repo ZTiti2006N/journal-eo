@@ -248,10 +248,10 @@ function resetPicker(): void {
   justify-content: space-between;
   gap: 12px;
   padding: 10px 12px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  border: 1px solid var(--jt-border);
   border-radius: 10px;
-  background: rgba(255, 255, 255, 0.06);
-  color: #f8fafc;
+  background: var(--jt-surface-elevated);
+  color: var(--jt-text-primary);
   font: inherit;
   text-align: left;
   cursor: pointer;
@@ -271,16 +271,16 @@ function resetPicker(): void {
 }
 
 .symbol-trigger .placeholder {
-  color: #94a3b8;
+  color: var(--jt-text-secondary);
 }
 
 .symbol-trigger ion-icon {
   flex: 0 0 auto;
-  color: #94a3b8;
+  color: var(--jt-text-secondary);
 }
 
 .symbol-picker-content {
-  --background: #0f172a;
+  --background: var(--jt-surface);
 }
 
 .picker-search {
@@ -289,10 +289,10 @@ function resetPicker(): void {
   gap: 10px;
   margin: 12px 16px 8px;
   padding: 0 12px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  border: 1px solid var(--jt-border);
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.06);
-  color: #94a3b8;
+  background: var(--jt-surface-elevated);
+  color: var(--jt-text-secondary);
 }
 
 .picker-search input {
@@ -302,12 +302,12 @@ function resetPicker(): void {
   border: 0;
   outline: 0;
   background: transparent;
-  color: #f8fafc;
+  color: var(--jt-text-primary);
   font: inherit;
 }
 
 .picker-search input::placeholder {
-  color: #64748b;
+  color: var(--jt-text-muted);
 }
 
 .picker-search ion-spinner {
@@ -335,7 +335,7 @@ function resetPicker(): void {
   border: 1px solid rgba(148, 163, 184, 0.2);
   border-radius: 999px;
   background: rgba(148, 163, 184, 0.07);
-  color: #94a3b8;
+  color: var(--jt-text-secondary);
   font-size: 0.76rem;
   cursor: pointer;
 }
@@ -362,7 +362,7 @@ function resetPicker(): void {
   border: 0;
   border-bottom: 1px solid rgba(148, 163, 184, 0.1);
   background: transparent;
-  color: #e2e8f0;
+  color: var(--jt-text-primary);
   text-align: left;
   cursor: pointer;
 }
@@ -380,13 +380,13 @@ function resetPicker(): void {
 }
 
 .symbol-main strong {
-  color: #f8fafc;
+  color: var(--jt-text-primary);
   font-size: 0.9rem;
 }
 
 .symbol-description {
   overflow: hidden;
-  color: #94a3b8;
+  color: var(--jt-text-secondary);
   font-size: 0.75rem;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -397,7 +397,7 @@ function resetPicker(): void {
   padding: 4px 8px;
   border-radius: 999px;
   background: rgba(148, 163, 184, 0.12);
-  color: #cbd5e1;
+  color: var(--jt-text-secondary);
   font-size: 0.66rem;
 }
 
@@ -435,7 +435,7 @@ function resetPicker(): void {
   gap: 10px;
   margin: 0;
   padding: 16px;
-  color: #94a3b8;
+  color: var(--jt-text-secondary);
   font-size: 0.84rem;
   text-align: center;
 }
@@ -466,7 +466,7 @@ function resetPicker(): void {
 
 .results-limit {
   margin: 12px 4px;
-  color: #64748b;
+  color: var(--jt-text-muted);
   font-size: 0.72rem;
 }
 
@@ -493,7 +493,7 @@ function resetPicker(): void {
   display: grid;
   gap: 14px;
   padding: 16px;
-  color: #cbd5e1;
+  color: var(--jt-text-secondary);
   font-size: 0.88rem;
 }
 
@@ -501,11 +501,11 @@ function resetPicker(): void {
   width: 100%;
   min-height: 44px;
   padding: 10px 12px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  border: 1px solid var(--jt-border);
   border-radius: 10px;
   outline: none;
-  background: rgba(255, 255, 255, 0.06);
-  color: #f8fafc;
+  background: var(--jt-surface-elevated);
+  color: var(--jt-text-primary);
   font: inherit;
   text-transform: uppercase;
 }
@@ -515,7 +515,7 @@ function resetPicker(): void {
 }
 
 .custom-symbol-input::placeholder {
-  color: #64748b;
+  color: var(--jt-text-muted);
 }
 
 .use-custom-symbol {

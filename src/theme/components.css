@@ -16,6 +16,12 @@ ion-button::part(native) {
   border-radius: var(--jt-radius-md);
 }
 
+ion-item {
+  --background: var(--jt-surface);
+  --color: var(--jt-text-primary);
+  --border-color: var(--jt-border);
+}
+
 ion-tab-bar.app-bottom-nav {
   --background: var(--jt-surface);
   --border: 1px solid var(--jt-border);

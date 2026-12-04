@@ -443,7 +443,7 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .trades-content {
-  --background: #0b1120;
+  --background: var(--jt-background);
 }
 
 .trades-container {
@@ -456,9 +456,9 @@ onBeforeUnmount(() => {
 }
 
 .filters-card {
-  background: rgba(15, 23, 42, 0.85);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 16px;
+  background: var(--jt-surface);
+  border: 1px solid var(--jt-border);
+  border-radius: var(--jt-radius-lg);
   padding: 16px;
 }
 
@@ -477,23 +477,24 @@ onBeforeUnmount(() => {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  color: #94a3b8;
+  color: var(--jt-text-secondary);
   font-size: 0.82rem;
 }
 
 .field input,
 .field select {
   min-width: 0;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: var(--jt-surface-elevated);
+  border: 1px solid var(--jt-border);
   border-radius: 10px;
-  color: #f8fafc;
+  color: var(--jt-text-primary);
   padding: 10px 12px;
   font: inherit;
 }
 
 .field select option {
-  color: #0f172a;
+  color: var(--jt-text-primary);
+  background: var(--jt-surface);
 }
 
 .filter-footer {
@@ -507,14 +508,14 @@ onBeforeUnmount(() => {
 .filter-footer p,
 .end-of-list {
   margin: 0;
-  color: #94a3b8;
+  color: var(--jt-text-secondary);
   font-size: 0.78rem;
 }
 
 .clear-filters {
   border: 0;
   background: transparent;
-  color: #d4ff5a;
+  color: var(--jt-accent);
   font: inherit;
   cursor: pointer;
   white-space: nowrap;
@@ -529,7 +530,7 @@ onBeforeUnmount(() => {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  color: #94a3b8;
+  color: var(--jt-text-secondary);
   font-size: 0.82rem;
 }
 
@@ -540,17 +541,17 @@ onBeforeUnmount(() => {
 }
 
 .state-box {
-  background: rgba(15, 23, 42, 0.85);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 16px;
+  background: var(--jt-surface);
+  border: 1px solid var(--jt-border);
+  border-radius: var(--jt-radius-lg);
   padding: 24px;
   text-align: center;
-  color: #94a3b8;
+  color: var(--jt-text-secondary);
 }
 
 .state-box h2 {
   margin: 0 0 6px;
-  color: #f8fafc;
+  color: var(--jt-text-primary);
 }
 
 .error-box {

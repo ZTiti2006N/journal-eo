@@ -67,21 +67,21 @@ function profitClass(value: number): string {
 .performance-card {
   min-width: 0;
   padding: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--jt-border);
   border-radius: 16px;
-  background: rgba(15, 23, 42, 0.85);
+  background: var(--jt-surface);
 }
 
 .section-heading h2 {
   margin: 0;
-  color: #f8fafc;
+  color: var(--jt-text-primary);
   font-size: 1rem;
 }
 
 .section-heading p,
 .empty-state {
   margin: 5px 0 0;
-  color: #94a3b8;
+  color: var(--jt-text-secondary);
   font-size: 0.8rem;
 }
 
@@ -99,14 +99,14 @@ table {
 th,
 td {
   padding: 10px 8px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-  color: #cbd5e1;
+  border-bottom: 1px solid var(--jt-border);
+  color: var(--jt-text-secondary);
   font-size: 0.8rem;
   text-align: right;
 }
 
 thead th {
-  color: #94a3b8;
+  color: var(--jt-text-secondary);
   font-size: 0.72rem;
   font-weight: 600;
 }
@@ -117,7 +117,7 @@ tbody th {
 }
 
 tbody th {
-  color: #f8fafc;
+  color: var(--jt-text-primary);
   font-weight: 600;
 }
 
@@ -130,6 +130,6 @@ tbody th {
 }
 
 .neutral {
-  color: #94a3b8;
+  color: var(--jt-text-secondary);
 }
 </style>

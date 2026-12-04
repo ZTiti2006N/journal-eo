@@ -61,9 +61,9 @@ const typeLabel = computed(() => {
 <style scoped>
 .notification-card {
   padding: 14px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--jt-border);
   border-radius: 14px;
-  background: rgba(15, 23, 42, 0.85);
+  background: var(--jt-surface);
 }
 
 .notification-card.unread {
@@ -81,19 +81,19 @@ const typeLabel = computed(() => {
 .notification-message,
 time {
   margin: 0;
-  color: #94a3b8;
+  color: var(--jt-text-secondary);
   font-size: 0.78rem;
 }
 
 h2 {
   margin: 4px 0 0;
-  color: #f8fafc;
+  color: var(--jt-text-primary);
   font-size: 1rem;
 }
 
 .notification-message {
   margin-top: 10px;
-  color: #cbd5e1;
+  color: var(--jt-text-secondary);
   line-height: 1.5;
 }
 

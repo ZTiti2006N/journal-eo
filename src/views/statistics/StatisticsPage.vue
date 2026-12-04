@@ -17,9 +17,7 @@
               Trades clôturés · Montants en {{ statistics.currency }} · Résultats regroupés par date de clôture
             </p>
           </div>
-          <ion-button class="add-trade-button" :router-link="accountPath('trades/new')">
-            Ajouter un trade
-          </ion-button>
+          <ion-button class="add-trade-button" :router-link="accountPath('trades/new')"> Ajouter un trade </ion-button>
         </header>
 
         <div v-if="loading && !statistics" class="state-card">
@@ -292,7 +290,7 @@ onIonViewWillEnter(() => {
 
 <style scoped>
 .statistics-content {
-  --background: #0b1120;
+  --background: var(--jt-background);
 }
 
 .statistics-container {
@@ -321,20 +319,20 @@ onIonViewWillEnter(() => {
 
 .page-heading h1 {
   margin: 3px 0 0;
-  color: #f8fafc;
+  color: var(--jt-text-primary);
   font-size: 1.5rem;
   font-weight: 800;
 }
 
 .subtitle {
   margin: 5px 0 0;
-  color: #94a3b8;
+  color: var(--jt-text-secondary);
   font-size: 0.8rem;
 }
 
 .add-trade-button {
-  --background: #d4ff5a;
-  --color: #0b1120;
+  --background: var(--jt-accent);
+  --color: var(--ion-color-primary-contrast);
   --border-radius: 999px;
   font-weight: 700;
 }
@@ -355,9 +353,9 @@ onIonViewWillEnter(() => {
 .state-card {
   min-width: 0;
   padding: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 16px;
-  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid var(--jt-border);
+  border-radius: var(--jt-radius-lg);
+  background: var(--jt-surface);
 }
 
 .metric-card {
@@ -367,13 +365,13 @@ onIonViewWillEnter(() => {
 }
 
 .metric-label {
-  color: #94a3b8;
+  color: var(--jt-text-secondary);
   font-size: 0.82rem;
 }
 
 .metric-value {
   overflow: hidden;
-  color: #f8fafc;
+  color: var(--jt-text-primary);
   font-size: clamp(1.05rem, 2vw, 1.5rem);
   font-weight: 750;
   text-overflow: ellipsis;
@@ -384,25 +382,25 @@ onIonViewWillEnter(() => {
 }
 
 .metric-detail {
-  color: #94a3b8;
+  color: var(--jt-text-secondary);
   font-size: 0.72rem;
   line-height: 1.45;
 }
 
 .positive {
-  color: #22c55e;
+  color: var(--jt-profit);
 }
 
 .negative {
-  color: #ef4444;
+  color: var(--jt-loss);
 }
 
 .neutral {
-  color: #cbd5e1;
+  color: var(--jt-text-secondary);
 }
 
 .accent {
-  color: #22d3ee;
+  color: var(--jt-accent);
 }
 
 .chart-grid,
@@ -416,7 +414,7 @@ onIonViewWillEnter(() => {
   display: grid;
   justify-items: center;
   gap: 10px;
-  color: #cbd5e1;
+  color: var(--jt-text-secondary);
   text-align: center;
 }
 
@@ -429,7 +427,7 @@ onIonViewWillEnter(() => {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #94a3b8;
+  color: var(--jt-text-secondary);
   font-size: 0.78rem;
 }
 
@@ -440,7 +438,7 @@ onIonViewWillEnter(() => {
 
 .calculation-note {
   margin: 0;
-  color: #94a3b8;
+  color: var(--jt-text-secondary);
   font-size: 0.75rem;
   line-height: 1.5;
 }

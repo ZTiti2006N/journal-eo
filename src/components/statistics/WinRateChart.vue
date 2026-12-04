@@ -32,6 +32,7 @@ import { ArcElement, Chart as ChartJS, DoughnutController, Legend, Tooltip, type
 import { computed } from 'vue';
 import { Doughnut } from 'vue-chartjs';
 
+import { useTheme } from '@/composables/useTheme';
 import type { TradeStatisticsMetrics } from '@/types/statistics.types';
 
 ChartJS.register(ArcElement, DoughnutController, Tooltip, Legend);
@@ -40,13 +41,20 @@ const props = defineProps<{
   metrics: Pick<TradeStatisticsMetrics, 'tradeCount' | 'wins' | 'losses' | 'breakEvens'>;
 }>();
 
+const { theme } = useTheme();
+
+function themeColor(variable: string): string {
+  void theme.value;
+  return getComputedStyle(document.documentElement).getPropertyValue(variable).trim();
+}
+
 const chartData = computed(() => ({
   labels: ['Gagnants', 'Perdants', 'Break-even'],
   datasets: [
     {
       data: [props.metrics.wins, props.metrics.losses, props.metrics.breakEvens],
-      backgroundColor: ['#22c55e', '#ef4444', '#64748b'],
-      borderColor: '#0b1120',
+      backgroundColor: [themeColor('--jt-profit'), themeColor('--jt-loss'), themeColor('--jt-text-muted')],
+      borderColor: themeColor('--jt-surface'),
       borderWidth: 3,
     },
   ],
@@ -66,21 +74,21 @@ const chartOptions: ChartOptions<'doughnut'> = {
 .chart-card {
   min-width: 0;
   padding: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--jt-border);
   border-radius: 16px;
-  background: rgba(15, 23, 42, 0.85);
+  background: var(--jt-surface);
 }
 
 .chart-heading h2 {
   margin: 0;
-  color: #f8fafc;
+  color: var(--jt-text-primary);
   font-size: 1rem;
 }
 
 .chart-heading p,
 .empty-state {
   margin: 5px 0 0;
-  color: #94a3b8;
+  color: var(--jt-text-secondary);
   font-size: 0.8rem;
 }
 
@@ -101,7 +109,7 @@ const chartOptions: ChartOptions<'doughnut'> = {
   gap: 12px;
   margin: 0;
   padding: 0;
-  color: #cbd5e1;
+  color: var(--jt-text-secondary);
   font-size: 0.8rem;
   list-style: none;
 }
@@ -114,7 +122,7 @@ const chartOptions: ChartOptions<'doughnut'> = {
 }
 
 .legend-list strong {
-  color: #f8fafc;
+  color: var(--jt-text-primary);
 }
 
 .dot {
@@ -124,15 +132,15 @@ const chartOptions: ChartOptions<'doughnut'> = {
 }
 
 .win {
-  background: #22c55e;
+  background: var(--jt-profit);
 }
 
 .loss {
-  background: #ef4444;
+  background: var(--jt-loss);
 }
 
 .break-even {
-  background: #64748b;
+  background: var(--jt-text-muted);
 }
 
 @media (max-width: 420px) {

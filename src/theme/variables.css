@@ -2,24 +2,29 @@
 body {
   color-scheme: dark;
 
-  --jt-background: #10141d;
-  --jt-surface: #171d29;
-  --jt-surface-elevated: #1f2737;
-  --jt-surface-hover: #263044;
-  --jt-border: rgba(255, 255, 255, 0.09);
+  --jt-background: #070b16;
+  --jt-surface: #0c1220;
+  --jt-surface-elevated: #111b2e;
+  --jt-surface-hover: #18243a;
+  --jt-border: rgba(143, 162, 201, 0.16);
 
-  --jt-text-primary: #f1f5f9;
-  --jt-text-secondary: #94a3b8;
-  --jt-text-muted: #64748b;
+  --jt-text-primary: #f5f7ff;
+  --jt-text-secondary: #a7b5d6;
+  --jt-text-muted: #7585a8;
 
-  --jt-accent: #10B981;
-  --jt-accent-soft: rgba(16, 185, 129, 0.14);
+  --jt-accent: #2488ff;
+  --jt-accent-soft: rgba(36, 136, 255, 0.15);
   --jt-profit: #10B981;
   --jt-profit-soft: rgba(16, 185, 129, 0.14);
   --jt-loss: #EF4444;
   --jt-loss-soft: rgba(239, 68, 68, 0.14);
   --jt-warning: #f4b860;
   --jt-info: #60a5fa;
+  --emerald: var(--jt-profit);
+  --emerald-glow: var(--jt-profit-soft);
+  --coral: var(--jt-loss);
+  --coral-glow: var(--jt-loss-soft);
+  --text-muted: var(--jt-text-muted);
 
   --jt-radius-sm: 8px;
   --jt-radius-md: 12px;
@@ -28,25 +33,25 @@ body {
   --jt-font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 
   --ion-color-primary: var(--jt-accent);
-  --ion-color-primary-rgb: 117, 152, 255;
-  --ion-color-primary-contrast: #0b1019;
-  --ion-color-primary-contrast-rgb: 11, 16, 25;
-  --ion-color-primary-shade: #6785e0;
-  --ion-color-primary-tint: #86a4ff;
+  --ion-color-primary-rgb: 36, 136, 255;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #1269d5;
+  --ion-color-primary-tint: #51a3ff;
 
   --ion-color-success: var(--jt-profit);
-  --ion-color-success-rgb: 48, 214, 154;
-  --ion-color-success-contrast: #0b1019;
-  --ion-color-success-contrast-rgb: 11, 16, 25;
-  --ion-color-success-shade: #2abb86;
-  --ion-color-success-tint: #45d9a3;
+  --ion-color-success-rgb: 16, 185, 129;
+  --ion-color-success-contrast: #ffffff;
+  --ion-color-success-contrast-rgb: 255, 255, 255;
+  --ion-color-success-shade: #0d9668;
+  --ion-color-success-tint: #34d399;
 
   --ion-color-danger: var(--jt-loss);
-  --ion-color-danger-rgb: 241, 107, 120;
-  --ion-color-danger-contrast: #0b1019;
-  --ion-color-danger-contrast-rgb: 11, 16, 25;
-  --ion-color-danger-shade: #d45e6a;
-  --ion-color-danger-tint: #f27b87;
+  --ion-color-danger-rgb: 239, 68, 68;
+  --ion-color-danger-contrast: #ffffff;
+  --ion-color-danger-contrast-rgb: 255, 255, 255;
+  --ion-color-danger-shade: #dc2626;
+  --ion-color-danger-tint: #f87171;
 
   --ion-color-warning: var(--jt-warning);
   --ion-color-warning-rgb: 244, 184, 96;
@@ -56,9 +61,9 @@ body {
   --ion-color-warning-tint: #f5c070;
 
   --ion-background-color: var(--jt-background);
-  --ion-background-color-rgb: 11, 16, 25;
+  --ion-background-color-rgb: 7, 11, 22;
   --ion-text-color: var(--jt-text-primary);
-  --ion-text-color-rgb: 241, 245, 249;
+  --ion-text-color-rgb: 245, 247, 255;
   --ion-border-color: var(--jt-border);
   --ion-toolbar-background: var(--jt-background);
   --ion-toolbar-color: var(--jt-text-primary);
@@ -67,6 +72,10 @@ body {
   --ion-tab-bar-color-selected: var(--jt-accent);
   --ion-card-background: var(--jt-surface);
   --ion-item-background: var(--jt-surface);
+
+  --card-bg: var(--jt-surface);
+  --card-bg-elevated: var(--jt-surface-elevated);
+  --card-border: 1px solid var(--jt-border);
 }
 
 :root[data-theme='light'],
@@ -92,23 +101,23 @@ body {
   --card-bg: var(--jt-surface);
   --card-bg-elevated: var(--jt-surface-elevated);
   --card-border: 1px solid var(--jt-border);
-  --emerald: #10b981;
-  --emerald-glow: rgba(16, 185, 129, 0.18);
-  --coral: #ef4444;
-  --coral-glow: rgba(239, 68, 68, 0.18);
+  --emerald: var(--jt-profit);
+  --emerald-glow: var(--jt-profit-soft);
+  --coral: var(--jt-loss);
+  --coral-glow: var(--jt-loss-soft);
   --text-muted: var(--jt-text-muted);
 }
 
 ion-tab-bar {
-  --background: rgba(11, 14, 20, 0.92);
-  --border: 1px solid rgba(255, 255, 255, 0.07);
+  --background: var(--jt-surface);
+  --border: 1px solid var(--jt-border);
   backdrop-filter: blur(12px);
   height: 62px;
 }
 
 ion-tab-button {
-  --color: #64748b;
-  --color-selected: var(--emerald);
+  --color: var(--jt-text-muted);
+  --color-selected: var(--jt-accent);
 }
 
 .fintech-card {

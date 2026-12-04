@@ -105,7 +105,7 @@ function formatClosedTime(trade: TradeRecord): string {
   padding: 20px;
   border: 1px solid rgba(148, 163, 184, 0.12);
   border-radius: 18px;
-  background: rgba(15, 23, 42, 0.76);
+  background: var(--jt-surface);
 }
 
 .details-heading {
@@ -117,7 +117,7 @@ function formatClosedTime(trade: TradeRecord): string {
 
 .eyebrow {
   margin: 0 0 5px;
-  color: #64748b;
+  color: var(--jt-text-muted);
   font-size: 0.68rem;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -125,7 +125,7 @@ function formatClosedTime(trade: TradeRecord): string {
 
 h2 {
   margin: 0;
-  color: #f8fafc;
+  color: var(--jt-text-primary);
   font-size: 1.1rem;
   text-transform: capitalize;
 }
@@ -145,7 +145,7 @@ h2 {
 }
 
 .neutral {
-  color: #cbd5e1;
+  color: var(--jt-text-secondary);
 }
 
 .daily-breakdown {
@@ -164,12 +164,12 @@ h2 {
 }
 
 .daily-breakdown span {
-  color: #94a3b8;
+  color: var(--jt-text-secondary);
   font-size: 0.72rem;
 }
 
 .daily-breakdown strong {
-  color: #e2e8f0;
+  color: var(--jt-text-primary);
   font-size: 0.95rem;
 }
 
@@ -185,12 +185,12 @@ h2 {
   display: grid;
   gap: 5px;
   margin: 0;
-  color: #cbd5e1;
+  color: var(--jt-text-secondary);
   font-size: 0.9rem;
 }
 
 .empty-day span + span {
-  color: #64748b;
+  color: var(--jt-text-muted);
   font-size: 0.78rem;
 }
 
@@ -230,13 +230,13 @@ h2 {
 }
 
 .trade-main strong {
-  color: #f1f5f9;
+  color: var(--jt-text-primary);
   font-size: 0.9rem;
 }
 
 .trade-main span,
 .trade-outcome span {
-  color: #94a3b8;
+  color: var(--jt-text-secondary);
   font-size: 0.75rem;
 }
 
@@ -258,7 +258,7 @@ h2 {
 }
 
 .trade-outcome.neutral strong {
-  color: #cbd5e1;
+  color: var(--jt-text-secondary);
 }
 
 @media (max-width: 420px) {

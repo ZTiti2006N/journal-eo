@@ -46,9 +46,9 @@ defineEmits<{
 .empty-state {
   margin: 0;
   padding: 18px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--jt-border);
   border-radius: 12px;
-  color: #94a3b8;
+  color: var(--jt-text-secondary);
   text-align: center;
 }
 </style>

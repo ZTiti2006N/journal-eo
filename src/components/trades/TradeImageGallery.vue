@@ -132,7 +132,7 @@ function markUnavailable(secureUrl: string): void {
 .empty-gallery,
 .image-count {
   margin: 0;
-  color: #94a3b8;
+  color: var(--jt-text-secondary);
   font-size: 0.82rem;
 }
 
@@ -189,7 +189,7 @@ function markUnavailable(secureUrl: string): void {
   aspect-ratio: 16 / 10;
   place-items: center;
   padding: 8px;
-  color: #94a3b8;
+  color: var(--jt-text-secondary);
   font-size: 0.75rem;
   text-align: center;
 }
@@ -198,8 +198,8 @@ function markUnavailable(secureUrl: string): void {
   width: 100%;
   padding: 6px 8px;
   border: 0;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(15, 23, 42, 0.9);
+  border-top: 1px solid var(--jt-border);
+  background: var(--jt-surface);
   color: #fca5a5;
   font: inherit;
   font-size: 0.72rem;
@@ -213,7 +213,7 @@ function markUnavailable(secureUrl: string): void {
 }
 
 .preview-content {
-  --background: #020617;
+  --background: var(--jt-background);
   display: grid;
   place-items: center;
 }
@@ -231,6 +231,6 @@ function markUnavailable(secureUrl: string): void {
   z-index: 1;
   top: 8px;
   right: 8px;
-  --color: #f8fafc;
+  --color: var(--jt-text-primary);
 }
 </style>

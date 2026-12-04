@@ -14,14 +14,7 @@
     </div>
 
     <div class="input-group" :class="{ 'has-error': Boolean(displayedError) }">
-      <ion-input
-        v-model="email"
-        type="email"
-        autocomplete="email"
-        placeholder="Email"
-        class="custom-input"
-        required
-      />
+      <ion-input v-model="email" type="email" autocomplete="email" placeholder="Email" class="custom-input" required />
     </div>
 
     <div class="input-group" :class="{ 'has-error': Boolean(displayedError) }">
@@ -133,7 +126,7 @@ async function handleRegister() {
 
 <style scoped>
 .subtitle {
-  color: #a0a0a0;
+  color: var(--jt-text-secondary);
   font-size: 1rem;
   font-weight: 500;
   margin-bottom: 15px;
@@ -141,7 +134,7 @@ async function handleRegister() {
 }
 
 .subtitle .highlight {
-  color: #d4ff5a;
+  color: var(--jt-accent);
   font-weight: 700;
 }
 
@@ -155,8 +148,8 @@ async function handleRegister() {
 .input-group {
   display: flex;
   align-items: center;
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: var(--jt-surface);
+  border: 1px solid var(--jt-border);
   border-radius: 30px;
   padding: 0 15px;
   margin-bottom: 10px;
@@ -168,8 +161,8 @@ async function handleRegister() {
 }
 
 .custom-input {
-  --color: white;
-  --placeholder-color: #888;
+  --color: var(--jt-text-primary);
+  --placeholder-color: var(--jt-text-muted);
   --padding-start: 10px;
   --padding-end: 10px;
   flex: 1;
@@ -183,7 +176,7 @@ async function handleRegister() {
 }
 
 .success-text {
-  color: #d4ff5a;
+  color: var(--jt-profit);
   font-size: 0.85rem;
   margin-left: 15px;
   margin-bottom: 15px;
@@ -197,8 +190,8 @@ async function handleRegister() {
 }
 
 .start-btn {
-  --background: #d4ff5a;
-  --color: #000000;
+  --background: var(--jt-accent);
+  --color: var(--ion-color-primary-contrast);
   --border-radius: 30px;
   height: 55px;
   font-weight: 700;
@@ -214,6 +207,6 @@ async function handleRegister() {
 }
 
 .auth-links a {
-  color: #d4ff5a;
+  color: var(--jt-accent);
 }
 </style>

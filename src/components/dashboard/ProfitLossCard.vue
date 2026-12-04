@@ -50,8 +50,8 @@ function formatSignedMoney(amount: number): string {
 
 <style scoped>
 .metric-card {
-  background: rgba(15, 23, 42, 0.85);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--jt-surface);
+  border: 1px solid var(--jt-border);
   border-radius: 16px;
   padding: 16px;
   display: flex;
@@ -86,7 +86,7 @@ function formatSignedMoney(amount: number): string {
 }
 
 .card-label {
-  color: #94a3b8;
+  color: var(--jt-text-secondary);
   font-size: 0.85rem;
   font-weight: 500;
 }

@@ -28,6 +28,7 @@ import {
 import { computed } from 'vue';
 import { Line } from 'vue-chartjs';
 
+import { useTheme } from '@/composables/useTheme';
 import type { EquityStatisticsPoint } from '@/types/statistics.types';
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, LineController, Filler, Tooltip);
@@ -37,76 +38,88 @@ const props = defineProps<{
   currency: string;
 }>();
 
-const chartData = computed(() => ({
-  labels: props.points.map((point) => point.label),
-  datasets: [
-    {
-      label: 'Capital',
-      data: props.points.map((point) => point.equity),
-      borderColor: '#d4ff5a',
-      backgroundColor: 'rgba(212, 255, 90, 0.12)',
-      borderWidth: 2.5,
-      pointRadius: 0,
-      pointHoverRadius: 4,
-      fill: true,
-      tension: 0.22,
-    },
-  ],
-}));
+const { theme } = useTheme();
 
-const chartOptions = computed<ChartOptions<'line'>>(() => ({
-  responsive: true,
-  maintainAspectRatio: false,
-  plugins: {
-    legend: { display: false },
-    tooltip: {
-      callbacks: {
-        label: (context) => {
-          const value = typeof context.parsed.y === 'number' ? context.parsed.y : 0;
-          return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: props.currency }).format(value);
+function themeColor(variable: string): string {
+  void theme.value;
+  return getComputedStyle(document.documentElement).getPropertyValue(variable).trim();
+}
+
+const chartData = computed(() => {
+  const accent = themeColor('--jt-accent');
+  return {
+    labels: props.points.map((point) => point.label),
+    datasets: [
+      {
+        label: 'Capital',
+        data: props.points.map((point) => point.equity),
+        borderColor: accent,
+        backgroundColor: themeColor('--jt-accent-soft'),
+        borderWidth: 2.5,
+        pointRadius: 0,
+        pointHoverRadius: 4,
+        fill: true,
+        tension: 0.22,
+      },
+    ],
+  };
+});
+
+const chartOptions = computed<ChartOptions<'line'>>(() => {
+  return {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        callbacks: {
+          label: (context) => {
+            const value = typeof context.parsed.y === 'number' ? context.parsed.y : 0;
+            return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: props.currency }).format(value);
+          },
         },
       },
     },
-  },
-  scales: {
-    x: {
-      grid: { display: false },
-      ticks: { color: '#94a3b8', maxTicksLimit: 7, maxRotation: 0 },
-    },
-    y: {
-      grid: { color: 'rgba(255, 255, 255, 0.06)' },
-      ticks: {
-        color: '#94a3b8',
-        callback: (value) =>
-          new Intl.NumberFormat('fr-FR', {
-            notation: 'compact',
-            maximumFractionDigits: 1,
-          }).format(Number(value)),
+    scales: {
+      x: {
+        grid: { display: false },
+        ticks: { color: themeColor('--jt-text-muted'), maxTicksLimit: 7, maxRotation: 0 },
+      },
+      y: {
+        grid: { color: themeColor('--jt-border') },
+        ticks: {
+          color: themeColor('--jt-text-muted'),
+          callback: (value) =>
+            new Intl.NumberFormat('fr-FR', {
+              notation: 'compact',
+              maximumFractionDigits: 1,
+            }).format(Number(value)),
+        },
       },
     },
-  },
-}));
+  };
+});
 </script>
 
 <style scoped>
 .chart-card {
   min-width: 0;
   padding: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--jt-border);
   border-radius: 16px;
-  background: rgba(15, 23, 42, 0.85);
+  background: var(--jt-surface);
 }
 
 .chart-heading h2 {
   margin: 0;
-  color: #f8fafc;
+  color: var(--jt-text-primary);
   font-size: 1rem;
 }
 
 .chart-heading p,
 .empty-state {
   margin: 5px 0 0;
-  color: #94a3b8;
+  color: var(--jt-text-secondary);
   font-size: 0.8rem;
 }
 

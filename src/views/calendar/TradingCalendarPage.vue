@@ -129,7 +129,10 @@ const {
   goToToday,
   selectDate,
   refresh,
-} = useTradingCalendar(computed(() => user.value?.uid ?? null), accountId);
+} = useTradingCalendar(
+  computed(() => user.value?.uid ?? null),
+  accountId,
+);
 
 onIonViewWillEnter(() => {
   if (firstEnter.value) {
@@ -162,7 +165,7 @@ function profitClass(value: number): string {
 
 <style scoped>
 .calendar-content {
-  --background: #020617;
+  --background: var(--jt-background);
 }
 
 .calendar-page {
@@ -182,7 +185,7 @@ function profitClass(value: number): string {
 
 .eyebrow {
   margin: 0 0 7px;
-  color: #64748b;
+  color: var(--jt-text-muted);
   font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.1em;
@@ -190,14 +193,14 @@ function profitClass(value: number): string {
 
 h1 {
   margin: 0;
-  color: #f8fafc;
+  color: var(--jt-text-primary);
   font-size: clamp(1.45rem, 3vw, 2rem);
   font-weight: 700;
 }
 
 .subtitle {
   margin: 7px 0 0;
-  color: #94a3b8;
+  color: var(--jt-text-secondary);
   font-size: 0.88rem;
 }
 
@@ -209,7 +212,7 @@ h1 {
 
 .month-title {
   min-width: 145px;
-  color: #f1f5f9;
+  color: var(--jt-text-primary);
   font-size: 1rem;
   font-weight: 650;
   text-align: center;
@@ -225,9 +228,9 @@ h1 {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   overflow: hidden;
-  border: 1px solid rgba(148, 163, 184, 0.12);
+  border: 1px solid var(--jt-border);
   border-radius: 16px;
-  background: rgba(15, 23, 42, 0.76);
+  background: var(--jt-surface);
 }
 
 .overview-item {
@@ -235,7 +238,7 @@ h1 {
   min-width: 0;
   gap: 7px;
   padding: 16px;
-  border-left: 1px solid rgba(148, 163, 184, 0.1);
+  border-left: 1px solid var(--jt-border);
 }
 
 .overview-item:first-child {
@@ -244,7 +247,7 @@ h1 {
 
 .overview-item span {
   overflow: hidden;
-  color: #94a3b8;
+  color: var(--jt-text-secondary);
   font-size: 0.75rem;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -252,22 +255,22 @@ h1 {
 
 .overview-item strong {
   overflow: hidden;
-  color: #e2e8f0;
+  color: var(--jt-text-primary);
   font-size: 1rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .overview-item strong.positive {
-  color: #86efac;
+  color: var(--jt-profit);
 }
 
 .overview-item strong.negative {
-  color: #fca5a5;
+  color: var(--jt-loss);
 }
 
 .overview-item strong.neutral {
-  color: #cbd5e1;
+  color: var(--jt-text-secondary);
 }
 
 .overview-item.net-profit strong {
@@ -282,34 +285,34 @@ h1 {
   justify-content: center;
   gap: 12px;
   padding: 24px;
-  border: 1px solid rgba(148, 163, 184, 0.12);
+  border: 1px solid var(--jt-border);
   border-radius: 16px;
-  background: rgba(15, 23, 42, 0.76);
-  color: #cbd5e1;
+  background: var(--jt-surface);
+  color: var(--jt-text-secondary);
   text-align: center;
 }
 
 .error-panel {
-  color: #fca5a5;
+  color: var(--jt-loss);
 }
 
 .refresh-indicator {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #94a3b8;
+  color: var(--jt-text-secondary);
   font-size: 0.78rem;
 }
 
 .inline-error {
   margin: 0;
-  color: #fca5a5;
+  color: var(--jt-loss);
   font-size: 0.82rem;
 }
 
 .calculation-note {
   margin: 0;
-  color: #64748b;
+  color: var(--jt-text-muted);
   font-size: 0.76rem;
   line-height: 1.5;
 }
@@ -333,7 +336,7 @@ h1 {
   .overview-item {
     padding: 12px;
     border-left: 0;
-    border-top: 1px solid rgba(148, 163, 184, 0.1);
+    border-top: 1px solid var(--jt-border);
   }
 
   .overview-item:first-child,
@@ -342,7 +345,7 @@ h1 {
   }
 
   .overview-item:nth-child(even) {
-    border-left: 1px solid rgba(148, 163, 184, 0.1);
+    border-left: 1px solid var(--jt-border);
   }
 }
 

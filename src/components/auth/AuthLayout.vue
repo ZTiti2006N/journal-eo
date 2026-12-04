@@ -1,10 +1,6 @@
 <template>
   <ion-page>
-    <ion-content
-      :fullscreen="true"
-      class="custom-background"
-      :class="{ 'login-background': loginTheme }"
-    >
+    <ion-content :fullscreen="true" class="custom-background" :class="{ 'login-background': loginTheme }">
       <div class="auth-wrapper">
         <AuthHeader :is-journal-eo="loginTheme" />
         <slot />
@@ -25,12 +21,12 @@ withDefaults(defineProps<{ loginTheme?: boolean }>(), {
 
 <style scoped>
 .custom-background {
-  --background: var(--jt-background);
+  --background: linear-gradient(160deg, var(--jt-background), var(--jt-surface) 52%, var(--jt-background));
   color: var(--jt-text-primary);
 }
 
 .login-background {
-  --background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+  --background: linear-gradient(160deg, var(--jt-background), var(--jt-surface) 52%, var(--jt-background));
 }
 
 .auth-wrapper {

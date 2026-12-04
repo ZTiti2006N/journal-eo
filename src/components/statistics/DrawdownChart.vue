@@ -28,6 +28,7 @@ import {
 import { computed } from 'vue';
 import { Line } from 'vue-chartjs';
 
+import { useTheme } from '@/composables/useTheme';
 import type { EquityStatisticsPoint } from '@/types/statistics.types';
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, LineController, Filler, Tooltip);
@@ -36,6 +37,13 @@ const props = defineProps<{
   points: EquityStatisticsPoint[];
   currency: string;
 }>();
+
+const { theme } = useTheme();
+
+function themeColor(variable: string): string {
+  void theme.value;
+  return getComputedStyle(document.documentElement).getPropertyValue(variable).trim();
+}
 
 const chartData = computed(() => ({
   labels: props.points.map((point) => point.label),
@@ -76,14 +84,14 @@ const chartOptions = computed<ChartOptions<'line'>>(() => ({
   scales: {
     x: {
       grid: { display: false },
-      ticks: { color: '#94a3b8', maxTicksLimit: 7, maxRotation: 0 },
+      ticks: { color: themeColor('--jt-text-muted'), maxTicksLimit: 7, maxRotation: 0 },
     },
     y: {
       reverse: true,
       beginAtZero: true,
-      grid: { color: 'rgba(255, 255, 255, 0.06)' },
+      grid: { color: themeColor('--jt-border') },
       ticks: {
-        color: '#94a3b8',
+        color: themeColor('--jt-text-muted'),
         callback: (value) => `${Number(value).toFixed(0)} %`,
       },
     },
@@ -95,21 +103,21 @@ const chartOptions = computed<ChartOptions<'line'>>(() => ({
 .chart-card {
   min-width: 0;
   padding: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--jt-border);
   border-radius: 16px;
-  background: rgba(15, 23, 42, 0.85);
+  background: var(--jt-surface);
 }
 
 .chart-heading h2 {
   margin: 0;
-  color: #f8fafc;
+  color: var(--jt-text-primary);
   font-size: 1rem;
 }
 
 .chart-heading p,
 .empty-state {
   margin: 5px 0 0;
-  color: #94a3b8;
+  color: var(--jt-text-secondary);
   font-size: 0.8rem;
 }
 

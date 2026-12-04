@@ -106,7 +106,7 @@ function accountPath(path: string): string {
 
 <style scoped>
 .page-content {
-  --background: #0b1120;
+  --background: var(--jt-background);
 }
 
 .page-container {

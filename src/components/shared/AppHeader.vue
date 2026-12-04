@@ -74,7 +74,7 @@ const notificationLabel = computed(() => {
 }
 
 .app-toolbar {
-  --background: rgba(11, 14, 20, 0.88);
+  --background: var(--jt-background);
   --color: var(--jt-text-primary);
   --border-color: var(--jt-border);
   --min-height: 56px;

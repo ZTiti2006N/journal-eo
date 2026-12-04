@@ -377,7 +377,7 @@ async function disablePush(): Promise<void> {
 
 <style scoped>
 .page-content {
-  --background: #0b1120;
+  --background: var(--jt-background);
 }
 
 .page-container {
@@ -395,14 +395,14 @@ async function disablePush(): Promise<void> {
 
 .section-heading h1 {
   margin: 0;
-  color: #f8fafc;
+  color: var(--jt-text-primary);
   font-size: 1.15rem;
 }
 
 .section-heading p,
 .hint {
   margin: 5px 0 0;
-  color: #94a3b8;
+  color: var(--jt-text-secondary);
   font-size: 0.82rem;
   line-height: 1.5;
 }
@@ -420,11 +420,11 @@ async function disablePush(): Promise<void> {
 }
 
 .error-message {
-  color: #fca5a5;
+  color: var(--jt-loss);
 }
 
 .success-message {
-  color: #86efac;
+  color: var(--jt-profit);
 }
 
 .warning-message {
@@ -433,8 +433,8 @@ async function disablePush(): Promise<void> {
 
 .push-section {
   padding: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 14px;
-  background: rgba(15, 23, 42, 0.65);
+  border: 1px solid var(--jt-border);
+  border-radius: var(--jt-radius-md);
+  background: var(--jt-surface);
 }
 </style>

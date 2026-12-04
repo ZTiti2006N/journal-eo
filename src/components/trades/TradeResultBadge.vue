@@ -50,7 +50,7 @@ const label = computed(() => {
 
 .result-badge.break_even {
   background: rgba(148, 163, 184, 0.16);
-  color: #cbd5e1;
+  color: var(--jt-text-secondary);
 }
 
 .result-badge.open {

@@ -151,11 +151,11 @@ function compactProfit(value: number): string {
 
 .is-neutral-result {
   background: rgba(148, 163, 184, 0.1);
-  color: #cbd5e1;
+  color: var(--jt-text-secondary);
 }
 
 .no-trade {
-  color: #94a3b8;
+  color: var(--jt-text-secondary);
 }
 
 .is-today {

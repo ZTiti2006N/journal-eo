@@ -283,9 +283,7 @@ async function handleDeleteAccount(): Promise<void> {
     return;
   }
 
-  const confirmed = window.confirm(
-    'Voulez-vous vraiment supprimer votre compte ? Cette action est irréversible.',
-  );
+  const confirmed = window.confirm('Voulez-vous vraiment supprimer votre compte ? Cette action est irréversible.');
   if (!confirmed) {
     return;
   }
@@ -653,7 +651,7 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .profile-content {
-  --background: #0b1120;
+  --background: var(--jt-background);
 }
 
 .profile-container {
@@ -668,10 +666,10 @@ onBeforeUnmount(() => {
 .profile-card,
 .state-card {
   padding: 18px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 16px;
-  background: rgba(15, 23, 42, 0.88);
-  color: #f8fafc;
+  border: 1px solid var(--jt-border);
+  border-radius: var(--jt-radius-lg);
+  background: var(--jt-surface);
+  color: var(--jt-text-primary);
 }
 
 .identity-card {
@@ -688,8 +686,8 @@ onBeforeUnmount(() => {
   place-items: center;
   overflow: hidden;
   border-radius: 50%;
-  background: rgba(212, 255, 90, 0.14);
-  color: #d4ff5a;
+  background: var(--jt-accent-soft);
+  color: var(--jt-accent);
   font-size: 1.35rem;
   font-weight: 800;
 }
@@ -703,7 +701,7 @@ onBeforeUnmount(() => {
 .identity-copy h1,
 .profile-card h2 {
   margin: 0;
-  color: #f8fafc;
+  color: var(--jt-text-primary);
 }
 
 .identity-copy h1 {
@@ -714,7 +712,7 @@ onBeforeUnmount(() => {
 .identity-copy small,
 .section-description,
 .field small {
-  color: #94a3b8;
+  color: var(--jt-text-secondary);
 }
 
 .identity-copy p {
@@ -749,7 +747,7 @@ onBeforeUnmount(() => {
 .field {
   display: grid;
   gap: 7px;
-  color: #cbd5e1;
+  color: var(--jt-text-secondary);
   font-size: 0.87rem;
 }
 
@@ -758,20 +756,20 @@ onBeforeUnmount(() => {
   width: 100%;
   min-height: 43px;
   padding: 10px 12px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  border: 1px solid var(--jt-border);
   border-radius: 10px;
-  background: rgba(255, 255, 255, 0.06);
-  color: #f8fafc;
+  background: var(--jt-surface-elevated);
+  color: var(--jt-text-primary);
 }
 
 .field select option {
-  background: #0f172a;
+  background: var(--jt-surface);
 }
 
 .field input:focus,
 .field select:focus {
-  border-color: #d4ff5a;
-  outline: 2px solid rgba(212, 255, 90, 0.2);
+  border-color: var(--jt-accent);
+  outline: 2px solid var(--jt-accent-soft);
 }
 
 .form-message {
@@ -781,11 +779,11 @@ onBeforeUnmount(() => {
 }
 
 .error-message {
-  color: #fda4af;
+  color: var(--jt-loss);
 }
 
 .success-message {
-  color: #bef264;
+  color: var(--jt-profit);
 }
 
 .warning-message {
@@ -806,13 +804,13 @@ onBeforeUnmount(() => {
   height: 7px;
   overflow: hidden;
   border-radius: 8px;
-  background: rgba(255, 255, 255, 0.1);
+  background: var(--jt-surface-elevated);
 }
 
 .progress-track span {
   display: block;
   height: 100%;
-  background: #d4ff5a;
+  background: var(--jt-accent);
   transition: width 0.15s ease;
 }
 
@@ -820,18 +818,18 @@ onBeforeUnmount(() => {
   display: grid;
   gap: 10px;
   padding-top: 16px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 1px solid var(--jt-border);
 }
 
 .deletion-notice h3 {
   margin: 0;
-  color: #fda4af;
+  color: var(--jt-loss);
   font-size: 0.95rem;
 }
 
 .deletion-notice p {
   margin: 0;
-  color: #cbd5e1;
+  color: var(--jt-text-secondary);
   font-size: 0.84rem;
   line-height: 1.5;
 }

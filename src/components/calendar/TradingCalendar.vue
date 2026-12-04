@@ -73,7 +73,7 @@ const cells = computed<CalendarDayCellData[]>(() => {
   padding: 18px;
   border: 1px solid rgba(148, 163, 184, 0.12);
   border-radius: 18px;
-  background: rgba(15, 23, 42, 0.76);
+  background: var(--jt-surface);
 }
 
 .calendar-legend {
@@ -81,7 +81,7 @@ const cells = computed<CalendarDayCellData[]>(() => {
   flex-wrap: wrap;
   gap: 12px 18px;
   margin-bottom: 16px;
-  color: #94a3b8;
+  color: var(--jt-text-secondary);
   font-size: 0.76rem;
 }
 
@@ -98,15 +98,15 @@ const cells = computed<CalendarDayCellData[]>(() => {
 }
 
 .legend-dot.positive {
-  background: #4ade80;
+  background: var(--jt-profit);
 }
 
 .legend-dot.negative {
-  background: #f87171;
+  background: var(--jt-loss);
 }
 
 .legend-dot.neutral {
-  background: #64748b;
+  background: var(--jt-text-muted);
 }
 
 .weekday-grid,
@@ -122,7 +122,7 @@ const cells = computed<CalendarDayCellData[]>(() => {
 
 .weekday-grid span {
   padding: 4px 0;
-  color: #94a3b8;
+  color: var(--jt-text-secondary);
   font-size: 0.73rem;
   font-weight: 600;
   text-align: center;

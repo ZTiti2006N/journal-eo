@@ -90,8 +90,8 @@ function formatSignedMoney(amount: number): string {
 <style scoped>
 .trade-card {
   width: 100%;
-  background: rgba(15, 23, 42, 0.85);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--jt-surface);
+  border: 1px solid var(--jt-border);
   border-radius: 16px;
   padding: 14px 16px;
   display: flex;
@@ -112,7 +112,7 @@ function formatSignedMoney(amount: number): string {
 .symbol {
   font-size: 1rem;
   font-weight: 700;
-  color: #f8fafc;
+  color: var(--jt-text-primary);
 }
 
 .direction-badge {
@@ -135,7 +135,7 @@ function formatSignedMoney(amount: number): string {
 .card-meta {
   margin: 6px 0 0;
   font-size: 0.8rem;
-  color: #94a3b8;
+  color: var(--jt-text-secondary);
 }
 
 .card-right {
@@ -165,6 +165,6 @@ function formatSignedMoney(amount: number): string {
 
 .entry {
   font-size: 0.76rem;
-  color: #94a3b8;
+  color: var(--jt-text-secondary);
 }
 </style>

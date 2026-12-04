@@ -109,20 +109,20 @@ function cellTitle(cell: CalendarCell): string {
 .calendar-card {
   min-width: 0;
   padding: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--jt-border);
   border-radius: 16px;
-  background: rgba(15, 23, 42, 0.85);
+  background: var(--jt-surface);
 }
 
 .section-heading h2 {
   margin: 0;
-  color: #f8fafc;
+  color: var(--jt-text-primary);
   font-size: 1rem;
 }
 
 .section-heading p {
   margin: 5px 0 0;
-  color: #94a3b8;
+  color: var(--jt-text-secondary);
   font-size: 0.8rem;
 }
 
@@ -146,7 +146,7 @@ function cellTitle(cell: CalendarCell): string {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #94a3b8;
+  color: var(--jt-text-secondary);
   font-size: 0.65rem;
 }
 
@@ -162,7 +162,7 @@ function cellTitle(cell: CalendarCell): string {
 
 .no-trades {
   background: rgba(148, 163, 184, 0.08);
-  color: #64748b;
+  color: var(--jt-text-muted);
 }
 
 .positive {
@@ -182,7 +182,7 @@ function cellTitle(cell: CalendarCell): string {
   flex-wrap: wrap;
   gap: 14px;
   margin-top: 12px;
-  color: #94a3b8;
+  color: var(--jt-text-secondary);
   font-size: 0.72rem;
 }
 

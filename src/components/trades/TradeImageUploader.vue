@@ -229,20 +229,20 @@ onBeforeUnmount(() => {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  color: #94a3b8;
+  color: var(--jt-text-secondary);
   font-size: 0.82rem;
 }
 
 .field input {
   padding: 9px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  border: 1px solid var(--jt-border);
   border-radius: 10px;
-  background: rgba(255, 255, 255, 0.06);
-  color: #f8fafc;
+  background: var(--jt-surface-elevated);
+  color: var(--jt-text-primary);
 }
 
 .field small {
-  color: #64748b;
+  color: var(--jt-text-muted);
   font-size: 0.72rem;
   line-height: 1.4;
 }
@@ -277,7 +277,7 @@ onBeforeUnmount(() => {
 .image-name,
 .progress-label {
   overflow: hidden;
-  color: #cbd5e1;
+  color: var(--jt-text-secondary);
   font-size: 0.72rem;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -294,12 +294,12 @@ onBeforeUnmount(() => {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: #d4ff5a;
+  background: var(--jt-accent);
 }
 
 .upload-error {
   margin: 0;
-  color: #ef4444;
+  color: var(--jt-loss);
   font-size: 0.72rem;
 }
 

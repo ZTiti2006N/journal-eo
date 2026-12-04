@@ -4,9 +4,7 @@
       <h2>{{ title }}</h2>
       <p>{{ message }}</p>
       <div class="modal-actions">
-        <ion-button fill="outline" color="medium" :disabled="loading" @click="emit('cancel')">
-          Annuler
-        </ion-button>
+        <ion-button fill="outline" color="medium" :disabled="loading" @click="emit('cancel')"> Annuler </ion-button>
         <ion-button color="danger" :disabled="loading" @click="emit('confirm')">
           <ion-spinner v-if="loading" name="crescent" />
           <span v-else>{{ confirmLabel }}</span>
@@ -43,8 +41,8 @@ const emit = defineEmits<{
 
 <style scoped>
 .modal-box {
-  background: #0f172a;
-  color: #f8fafc;
+  background: var(--jt-surface);
+  color: var(--jt-text-primary);
   padding: 24px;
   height: 100%;
   display: flex;
@@ -61,7 +59,7 @@ const emit = defineEmits<{
 
 .modal-box p {
   margin: 0;
-  color: #94a3b8;
+  color: var(--jt-text-secondary);
   font-size: 0.92rem;
   line-height: 1.45;
 }

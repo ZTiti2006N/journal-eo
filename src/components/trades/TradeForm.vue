@@ -14,19 +14,48 @@
       <div class="price-grid-2x2">
         <label class="field price-card">
           <span>Entry *</span>
-          <input v-model="entryPrice" class="jt-numeric price-input" type="number" step="any" min="0" placeholder="0.00" required />
+          <input
+            v-model="entryPrice"
+            class="jt-numeric price-input"
+            type="number"
+            step="any"
+            min="0"
+            placeholder="0.00"
+            required
+          />
         </label>
         <label class="field price-card">
           <span>Stop Loss</span>
-          <input v-model="stopLoss" class="jt-numeric price-input" type="number" step="any" min="0" placeholder="0.00" />
+          <input
+            v-model="stopLoss"
+            class="jt-numeric price-input"
+            type="number"
+            step="any"
+            min="0"
+            placeholder="0.00"
+          />
         </label>
         <label class="field price-card">
           <span>Take Profit</span>
-          <input v-model="takeProfit" class="jt-numeric price-input" type="number" step="any" min="0" placeholder="0.00" />
+          <input
+            v-model="takeProfit"
+            class="jt-numeric price-input"
+            type="number"
+            step="any"
+            min="0"
+            placeholder="0.00"
+          />
         </label>
         <label class="field price-card">
           <span>Exit</span>
-          <input v-model="exitPrice" class="jt-numeric price-input" type="number" step="any" min="0" placeholder="0.00" />
+          <input
+            v-model="exitPrice"
+            class="jt-numeric price-input"
+            type="number"
+            step="any"
+            min="0"
+            placeholder="0.00"
+          />
         </label>
       </div>
 
@@ -48,7 +77,6 @@
     </div>
 
     <div class="form-section">
-
       <div v-if="result !== 'OPEN'" class="field">
         <div class="label-row">
           <span>Profit / Perte ({{ currency }}) *</span>
@@ -378,8 +406,8 @@ function handleSubmit() {
 }
 
 .form-section {
-  background: rgba(15, 23, 42, 0.85);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--jt-surface);
+  border: 1px solid var(--jt-border);
   border-radius: 16px;
   padding: 16px;
   display: flex;
@@ -404,7 +432,7 @@ function handleSubmit() {
   flex-direction: column;
   gap: 6px;
   font-size: 0.82rem;
-  color: #94a3b8;
+  color: var(--jt-text-secondary);
 }
 
 .label-row {
@@ -414,9 +442,9 @@ function handleSubmit() {
 }
 
 .estimate-btn {
-  background: rgba(212, 255, 90, 0.16);
-  color: #d4ff5a;
-  border: 1px solid rgba(212, 255, 90, 0.4);
+  background: var(--jt-accent-soft);
+  color: var(--jt-accent);
+  border: 1px solid var(--jt-accent);
   border-radius: 999px;
   padding: 2px 10px;
   font-size: 0.75rem;
@@ -427,10 +455,10 @@ function handleSubmit() {
 .field input,
 .field select,
 .field textarea {
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: var(--jt-surface-elevated);
+  border: 1px solid var(--jt-border);
   border-radius: 10px;
-  color: #f8fafc;
+  color: var(--jt-text-primary);
   padding: 10px 12px;
   font-size: 0.92rem;
   font-family: inherit;
@@ -441,14 +469,14 @@ function handleSubmit() {
 }
 
 .field small {
-  color: #64748b;
+  color: var(--jt-text-muted);
   font-size: 0.72rem;
   line-height: 1.4;
 }
 
 .error-text {
   margin: 0;
-  color: #ef4444;
+  color: var(--jt-loss);
   font-size: 0.88rem;
 }
 
@@ -475,8 +503,8 @@ function handleSubmit() {
 }
 
 .submit-btn {
-  --background: #10b981;
-  --color: #ffffff;
+  --background: var(--jt-accent);
+  --color: var(--ion-color-primary-contrast);
   --border-radius: 16px;
   font-weight: 700;
   height: 50px;

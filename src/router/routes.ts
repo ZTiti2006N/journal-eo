@@ -1,6 +1,7 @@
 import type { RouteRecordRaw } from 'vue-router';
 
 import MainLayout from '@/components/shared/MainLayout.vue';
+import HomePage from '@/views/HomePage.vue';
 import CreateTradingAccountPage from '@/views/accounts/CreateTradingAccountPage.vue';
 import SubAccountsPage from '@/views/accounts/SubAccountsPage.vue';
 import ForgotPasswordPage from '@/views/auth/ForgotPasswordPage.vue';
@@ -34,6 +35,11 @@ export const routes: RouteRecordRaw[] = [
     name: 'forgot-password',
     component: ForgotPasswordPage,
     meta: { requiresGuest: true },
+  },
+  {
+    path: '/home',
+    name: 'home',
+    component: HomePage,
   },
   {
     path: '/',
